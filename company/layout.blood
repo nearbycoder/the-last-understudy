@@ -1,0 +1,168 @@
+namespace company
+
+// The browser allocates one linear-memory arena per production. These symbols
+// are also the wire format. scripts/bindings.mjs exposes them to the painter.
+// Positions are sixtieths of a stage pixel, velocities are pixels per second.
+const HZ: i32 = 60
+const LEFT: i32 = 52
+const RIGHT: i32 = 1148
+const SCENES: i32 = 12
+const MAX_TICKS: i32 = 2160
+const WORDS: u64 = 187000
+
+// An entire moment, including the guards, fits in 56 words. Only this portion
+// gets copied by the scrubber. Career state cannot be rewound.
+const T: u64 = 0
+const X: u64 = 1
+const VX: u64 = 2
+const FACE: u64 = 3
+const FLOOR: u64 = 4
+const HEAT: u64 = 5
+const MASK: u64 = 6
+const HIDE: u64 = 7
+const DASH: u64 = 8
+const REST: u64 = 9
+const TRAVEL: u64 = 10
+const DEST: u64 = 11
+const RIDE: u64 = 12
+const LOOT: u64 = 13
+const POWER: u64 = 14
+const WALLS: u64 = 15
+const LURE: u64 = 16
+const LURE_X: u64 = 17
+const LURE_F: u64 = 18
+const EVENT: u64 = 19
+const NEAR: u64 = 20
+const DANGER: u64 = 21
+const STATUS: u64 = 22
+const ACTIVE: u64 = 23
+const BOW: u64 = 24
+const USE: u64 = 25
+const TURN: u64 = 26
+const ACT: u64 = 27
+const HIGH: u64 = 28
+const GRACE: u64 = 29
+const BLOCK: u64 = 30
+const COAT: u64 = 31
+const GUARDS: u64 = 32
+const GSIZE: u64 = 6
+const FX_FLOOR: u64 = 50
+const FX_X: u64 = 51
+const QUIET: u64 = 52
+const HAND: u64 = 53
+const NEED: u64 = 54
+const HOLD: u64 = 55
+const FRAME: u64 = 56
+
+// Production, account and challenge results.
+const SCENE: u64 = 56
+const MODE: u64 = 57
+const ASSIST: u64 = 58
+const TOTAL: u64 = 59
+const BANK: u64 = 60
+const CREW: u64 = 61
+const COUNT: u64 = 62
+const LIMIT: u64 = 63
+const NOBJ: u64 = 64
+const CAPACITY: u64 = 65
+const ATTEMPT: u64 = 66
+const ALARMS: u64 = 67
+const AWARD: u64 = 68
+const SAFE: u64 = 69
+const BEAT: u64 = 70
+const EARNED: u64 = 71
+const PENALTY: u64 = 72
+const ASSISTED: u64 = 73
+const LENGTHS: u64 = 74
+const BADGES: u64 = 80
+const BEST: u64 = 96
+const START: u64 = 112
+const START_F: u64 = 113
+const RECORDS: u64 = 114
+const WIN_TAKES: u64 = 115
+const N_GUARDS: u64 = 116
+const TOGGLES: u64 = 117
+const MAP: u64 = 128
+const SIZE: u64 = 7
+const HISTORY: u64 = 384
+const GHOST: u64 = 121400
+const STRIDE: u64 = 10
+const REEL: u64 = 21610
+
+// Props: type, x, floor, three parameters, auxiliary index.
+// Switches and bow marks provide bit masks. Locks and lifts require all bits.
+const PLATE: i32 = 1
+const STAIRS: i32 = 2
+const GATE: i32 = 3
+const CONTRACT: i32 = 4
+const EXIT: i32 = 5
+const COVER: i32 = 6
+const COSTUME: i32 = 7
+const BELL: i32 = 8
+const SCREEN: i32 = 9
+const WATCH: i32 = 10
+const SPOT: i32 = 11
+const RUBY: i32 = 12
+const KEY: i32 = 13
+const MARK: i32 = 14
+const LIFT: i32 = 15
+const CRANK: i32 = 16
+const GRILLE: i32 = 17
+
+// Event numbers are transient. The step result and the snapshot always agree.
+const EV_NONE: i32 = 0
+const EV_PLATE: i32 = 1
+const EV_STEP: i32 = 2
+const EV_DOOR: i32 = 3
+const EV_PAPER: i32 = 4
+const EV_WIN: i32 = 5
+const EV_HIDE: i32 = 6
+const EV_MASK: i32 = 7
+const EV_BELL: i32 = 8
+const EV_TURN: i32 = 9
+const EV_WARN: i32 = 10
+const EV_CAUGHT: i32 = 11
+const EV_GEM: i32 = 12
+const EV_KEY: i32 = 13
+const EV_BOW: i32 = 14
+const EV_LIFT: i32 = 15
+const EV_DASH: i32 = 16
+const EV_BLOCK: i32 = 17
+const EV_SAVE: i32 = 18
+const EV_END: i32 = 19
+const EV_CLEAR: i32 = 20
+const EV_RELEASE: i32 = 21
+const EV_START: i32 = 22
+const EV_OPEN: i32 = 23
+const EV_BREATH: i32 = 24
+
+const LIVE: i32 = 0
+const CAUGHT: i32 = 1
+const TIMEOUT: i32 = 2
+const CLEAR: i32 = 3
+
+const ACTION: i32 = 1
+const BURST: i32 = 2
+const WALK: i32 = 4
+const UP: i32 = 8
+const DOWN: i32 = 16
+const WAIT: i32 = 32
+
+priv fn ab(n: i32) -> i32 { if n < 0 { -n } else { n } }
+priv fn sign(n: i32) -> i32 { if n < 0 { -1 } else if n > 0 { 1 } else { 0 } }
+priv fn has(n: i32, bits: i32) -> bool { (n & bits) == bits }
+priv fn px(s: [i32]) -> i32 { s[X] / HZ }
+priv fn profile(s: [i32], bits: i32) -> bool {
+    s[MODE] != 2 && has(s[CREW], bits) && (s[TOGGLES] & bits) == 0
+}
+priv fn decay(n: i32) -> i32 { if n > 0 { n - 1 } else { 0 } }
+priv fn objects(s: [i32]) -> u64 { s[NOBJ].to_u64() }
+priv fn obj(i: u64) -> u64 { MAP + i * SIZE }
+priv fn frame(t: i32) -> u64 { HISTORY + t.to_u64() * FRAME }
+priv fn offset(i: u64, t: i32) -> u64 { GHOST + i * REEL + t.to_u64() * STRIDE }
+priv fn echo(s: [i32], i: u64, t: i32) -> u64 {
+    offset(i, std.num.min(t, s[LENGTHS + i]))
+}
+
+@export("heist_size")
+pub fn size() -> i32 { WORDS.to_i32() }

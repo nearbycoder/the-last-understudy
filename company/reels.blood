@@ -1,0 +1,95 @@
+namespace company
+
+// All actors in a take have a frame zero. End poses persist, but an object's
+// action (a ringing bell, for example) is emitted only on its recorded tick.
+priv fn store_frame(mut s: [i32]) {
+    let d = frame(s[T])
+    for j in 0..FRAME { s[d + j] = s[j] }
+}
+
+priv fn reset(mut s: [i32]) {
+    for i in 0..FRAME { s[i] = 0 }
+    s[X] = s[START] * HZ
+    s[FLOOR] = s[START_F]
+    s[FACE] = if s[START] > 600 { -1 } else { 1 }
+    s[LIMIT] = limits(s)
+    if profile(s, 64) { s[MASK] = 240 }
+    s[ATTEMPT] = s[ATTEMPT] + 1
+    if s[ASSIST] > 0 { s[PENALTY] = 1; s[ASSISTED] = 1 }
+    for i in 0..objects(s) {
+        let k = obj(i)
+        if s[k] == WATCH {
+            let g = GUARDS + GSIZE * s[k + 6].to_u64()
+            s[g] = s[k + 1] * HZ
+            s[g + 1] = sign(s[k + 5])
+            s[g + 2] = s[k + 2]
+            s[g + 3] = k.to_i32()
+        }
+    }
+    focus(mut s)
+    store_frame(mut s)
+}
+
+@export("heist_retry")
+pub fn retry(mut s: [i32]) -> i32 {
+    if s[STATUS] == CLEAR { return 0 }
+    s[BEAT] = s[BEAT] + s[T]
+    reset(mut s)
+    1
+}
+
+@export("heist_cut")
+pub fn cut(mut s: [i32], t: i32) -> i32 {
+    if t < 0 || t >= s[T] || s[STATUS] == CLEAR { return 0 }
+    let d = frame(t)
+    s[BEAT] = s[BEAT] + s[T] - t
+    for j in 0..FRAME { s[j] = s[d + j] }
+    s[EVENT] = EV_NONE
+    s[ACTIVE] = 0
+    1
+}
+
+@export("heist_cast")
+pub fn cast(mut s: [i32], slot: i32, end: i32) -> i32 {
+    if s[STATUS] == CLEAR || end < 1 || end > s[T] { return 0 }
+    if slot < 0 || slot > s[COUNT] || slot >= s[CAPACITY] { return 0 }
+    let actor = slot.to_u64()
+    for i in 0..=end.to_u64() {
+        let src = frame(i.to_i32())
+        let out = offset(actor, i.to_i32())
+        s[out] = s[src + X]
+        s[out + 1] = s[src + FLOOR]
+        s[out + 2] = s[src + FACE]
+        s[out + 3] = s[src + VX]
+        s[out + 4] = s[src + TRAVEL]
+        s[out + 5] = s[src + RIDE]
+        s[out + 6] = s[src + BOW]
+        s[out + 7] = s[src + USE]
+        s[out + 8] = s[src + HIDE]
+        s[out + 9] = s[src + MASK]
+    }
+    s[LENGTHS + actor] = end
+    if slot == s[COUNT] { s[COUNT] = s[COUNT] + 1 }
+    s[BEAT] = s[BEAT] + s[T]
+    s[RECORDS] = s[RECORDS] + 1
+    reset(mut s)
+    1
+}
+
+@export("heist_remove")
+pub fn remove(mut s: [i32], slot: i32) -> i32 {
+    if s[STATUS] == CLEAR || slot < 0 || slot >= s[COUNT] { return 0 }
+    s[COUNT] = s[COUNT] - 1
+    for i in slot.to_u64()..s[COUNT].to_u64() {
+        let n = s[LENGTHS + i + 1]
+        for j in 0..(n.to_u64() + 1) * STRIDE {
+            let d = offset(i, 0) + j
+            s[d] = s[d + REEL]
+        }
+        s[LENGTHS + i] = n
+    }
+    s[LENGTHS + s[COUNT].to_u64()] = 0
+    s[BEAT] = s[BEAT] + s[T]
+    reset(mut s)
+    1
+}

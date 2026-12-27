@@ -1,0 +1,162 @@
+namespace company
+
+priv fn locked(s: [i32], k: u64) -> bool {
+    if s[k] == GATE {
+        if s[SCENE] == SCENES - 1 && has(s[LOOT], 1) { return false }
+        return !has(s[POWER], s[k + 3])
+    }
+    if s[k] == GRILLE { return if s[k + 3] == 1 { s[MASK] == 0 } else { !has(s[LOOT], 4) } }
+    if s[k] == SCREEN { return !has(s[WALLS], s[k + 3]) }
+    false
+}
+
+priv fn visible(s: [i32], f: i32, x: i32, other: i32) -> bool {
+    for i in 0..objects(s) {
+        let k = obj(i)
+        if s[k + 2] == f && s[k + 1] > std.num.min(x, other) && s[k + 1] < std.num.max(x, other) && locked(s, k) {
+            return false
+        }
+    }
+    true
+}
+
+// Context always picks the closest usable prop on this landing.
+priv fn focus(mut s: [i32]) {
+    let best: i32 = 56
+    let found: i32 = 0
+    s[NEED] = 0
+    if s[TRAVEL] > 0 { s[NEAR] = 0; return }
+    for i in 0..objects(s) {
+        let k = obj(i)
+        let kind = s[k]
+        if s[k + 2] != s[FLOOR] || kind == SPOT || kind == WATCH { continue }
+        if (kind == CONTRACT && has(s[LOOT], 1)) || (kind == KEY && has(s[LOOT], 4)) ||
+            (kind == RUBY && has(s[LOOT], 2)) || (kind == CRANK && has(s[WALLS], s[k + 3])) { continue }
+        if (kind == GATE || kind == SCREEN || kind == GRILLE) && !locked(s, k) { continue }
+        let dist = ab(s[k + 1] - px(s))
+        if dist < best && (kind != PLATE || dist <= 41) {
+            found = k.to_i32()
+            best = dist
+        }
+    }
+    s[NEAR] = found
+    if found > 0 {
+        let k = found.to_u64()
+        if s[k] == EXIT && !has(s[LOOT], 1) { s[NEED] = CONTRACT }
+        if locked(s, k) || (s[k] == LIFT && !has(s[POWER], s[k + 4])) { s[NEED] = s[k] }
+    }
+}
+
+priv fn ring(mut s: [i32], k: u64) {
+    s[LURE] = 338
+    s[LURE_X] = s[k + 1]
+    s[LURE_F] = s[k + 2]
+    s[EVENT] = EV_BELL
+    s[FX_X] = s[LURE_X]
+    s[FX_FLOOR] = s[LURE_F]
+}
+
+priv fn stagehand(mut s: [i32], k: u64) {
+    if s[k] == BELL { ring(mut s, k) }
+    if s[k] == CRANK && !has(s[WALLS], s[k + 3]) {
+        s[TURN] = 38
+        s[WALLS] = s[WALLS] | s[k + 3]
+        s[EVENT] = EV_TURN
+    }
+}
+
+priv fn conduct(mut s: [i32]) {
+    for i in 0..s[COUNT].to_u64() {
+        if s[T] <= s[LENGTHS + i] {
+            let k = s[echo(s, i, s[T]) + 7]
+            if k > 0 { stagehand(mut s, k.to_u64()) }
+        }
+    }
+    if profile(s, 16) && s[T] == 72 {
+        for i in 0..objects(s) {
+            let k = obj(i)
+            if s[k] == BELL { ring(mut s, k); break }
+        }
+    }
+}
+
+priv fn pressure(mut s: [i32]) {
+    let active: i32 = 0
+    s[HOLD] = 0
+    for i in 0..objects(s) {
+        let k = obj(i)
+        let kind = s[k]
+        if kind != PLATE && kind != MARK { continue }
+        let bit = s[k + 3]
+        if s[TRAVEL] == 0 && s[FLOOR] == s[k + 2] && ab(px(s) - s[k + 1]) <= 41 &&
+            (kind == PLATE || s[BOW] == bit) {
+            active = active | bit
+            s[HOLD] = bit
+        }
+        for j in 0..s[COUNT].to_u64() {
+            let a = echo(s, j, s[T])
+            if s[a + 4] == 0 && s[a + 1] == s[k + 2] && ab(s[a] / HZ - s[k + 1]) <= 41 &&
+                (kind == PLATE || s[a + 6] == bit) { active = active | bit }
+        }
+    }
+    if s[POWER] != active && active != 0 && s[EVENT] == 0 { s[EVENT] = EV_PLATE }
+    s[POWER] = active
+    if s[SCENE] == SCENES - 1 && active == 15 && !has(s[LOOT], 1) {
+        s[LOOT] = s[LOOT] | 1
+        s[EVENT] = EV_RELEASE
+        s[GRACE] = 120
+    }
+}
+
+priv fn interact(mut s: [i32], input: i32) {
+    if s[NEAR] == 0 || s[DASH] > 0 || s[TRAVEL] > 0 { return }
+    let k = s[NEAR].to_u64()
+    let kind = s[k]
+    let auto_pick = profile(s, 1) && (kind == RUBY || kind == KEY || kind == CONTRACT) && ab(s[k + 1] - px(s)) <= 36
+    let by_stairs = (kind == STAIRS || kind == LIFT) && ((has(input, UP) && s[k + 3] > s[FLOOR]) ||
+        (has(input, DOWN) && s[k + 3] < s[FLOOR]))
+    if !has(input, ACTION) && !auto_pick && !by_stairs { return }
+    if s[NEED] != 0 {
+        s[EVENT] = EV_BLOCK
+        s[BLOCK] = k.to_i32()
+        return
+    }
+    s[USE] = k.to_i32()
+    s[ACT] = 21
+    if kind == STAIRS || kind == LIFT {
+        s[X] = s[k + 1] * HZ
+        s[VX] = 0
+        s[BOW] = 0
+        s[DEST] = s[k + 3]
+        s[TRAVEL] = if kind == STAIRS { 42 } else { 42 + ab(s[DEST] - s[FLOOR]) * 13 }
+        s[RIDE] = k.to_i32()
+        s[EVENT] = if kind == STAIRS { EV_STEP } else { EV_LIFT }
+        if kind == STAIRS { s[FACE] = sign(s[k + 5] - s[k + 1]) }
+    } else if kind == COVER {
+        s[HIDE] = k.to_i32()
+        s[X] = s[k + 1] * HZ
+        s[VX] = 0
+        s[EVENT] = EV_HIDE
+    } else if kind == CONTRACT {
+        s[LOOT] = s[LOOT] | 1
+        s[EVENT] = EV_PAPER
+    } else if kind == RUBY {
+        s[LOOT] = s[LOOT] | 2
+        s[EVENT] = EV_GEM
+    } else if kind == KEY {
+        s[LOOT] = s[LOOT] | 4
+        s[EVENT] = EV_KEY
+    } else if kind == COSTUME {
+        s[MASK] = if profile(s, 4) { 540 } else { 345 }
+        s[EVENT] = EV_MASK
+    } else if kind == BELL || kind == CRANK {
+        stagehand(mut s, k)
+    } else if kind == MARK {
+        s[BOW] = s[k + 3]
+        s[VX] = 0
+        s[X] = s[k + 1] * HZ
+        s[EVENT] = EV_BOW
+    } else if kind == EXIT {
+        award(mut s)
+    }
+}

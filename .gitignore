@@ -1,0 +1,13 @@
+.private/
+node_modules/
+.blood/
+**/.blood-*
+**/*.dat
+*.wav
+*.log
+dist/
+.DS_Store
+*.pyc
+__pycache__/
+playwright-report/
+test-results/

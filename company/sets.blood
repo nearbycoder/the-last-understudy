@@ -1,0 +1,267 @@
+namespace company
+
+// Coordinates use the painted stage, 1200 units wide. Each bank of stairs
+// has two working landings. A circuit number is a bit, not a colour index.
+priv fn put(mut s: [i32], kind: i32, x: i32, f: i32, a: i32, b: i32, c: i32) {
+    let k = obj(objects(s))
+    assert k + SIZE <= HISTORY
+    s[k] = kind
+    s[k + 1] = x
+    s[k + 2] = f
+    s[k + 3] = a
+    s[k + 4] = b
+    s[k + 5] = c
+    s[k + 6] = 0
+    if kind == WATCH {
+        s[k + 6] = s[N_GUARDS]
+        s[N_GUARDS] = s[N_GUARDS] + 1
+        assert s[N_GUARDS] <= 3
+    }
+    s[NOBJ] = s[NOBJ] + 1
+}
+priv fn prop(mut s: [i32], kind: i32, x: i32, f: i32) {
+    put(mut s, kind, x, f, 0, 0, 0)
+}
+priv fn channel(mut s: [i32], kind: i32, x: i32, f: i32, circuit: i32) {
+    put(mut s, kind, x, f, circuit, 0, 0)
+}
+priv fn stairs(mut s: [i32], x: i32, floor: i32, end: i32) {
+    put(mut s, STAIRS, x, floor, floor + 1, 0, end)
+    put(mut s, STAIRS, end, floor + 1, floor, 0, x)
+}
+priv fn lift(mut s: [i32], x: i32, f: i32, end: i32, power: i32) {
+    put(mut s, LIFT, x, f, end, power, x)
+    put(mut s, LIFT, x, end, f, power, x)
+}
+priv fn watch(mut s: [i32], f: i32, x: i32, a: i32, b: i32, speed: i32) {
+    put(mut s, WATCH, x, f, a, b, speed)
+}
+priv fn light(mut s: [i32], f: i32, x: i32, swing: i32, period: i32, off: i32) {
+    put(mut s, SPOT, x, f, swing, period, off)
+}
+
+priv fn paint(mut s: [i32]) {
+    s[NOBJ] = 0
+    s[N_GUARDS] = 0
+    s[START] = 114
+    s[START_F] = 0
+    match s[SCENE] {
+        0 => {
+            // Stage door. Learn the entire trick on a single, forgiving lock.
+            channel(mut s, PLATE, 325, 0, 1)
+            channel(mut s, GATE, 565, 0, 1)
+            stairs(mut s, 826, 0, 670)
+            prop(mut s, CONTRACT, 861, 1)
+            prop(mut s, EXIT, 1080, 1)
+            prop(mut s, RUBY, 1080, 0)
+        },
+        1 => {
+            // First watch. A service bell reverses a guard's search.
+            prop(mut s, BELL, 244, 0)
+            prop(mut s, COVER, 436, 0)
+            watch(mut s, 0, 725, 492, 893, -99)
+            prop(mut s, COVER, 785, 0)
+            prop(mut s, CONTRACT, 957, 0)
+            stairs(mut s, 1110, 0, 950)
+            light(mut s, 1, 562, 116, 330, 0)
+            prop(mut s, COVER, 735, 1)
+            prop(mut s, RUBY, 1100, 1)
+            prop(mut s, EXIT, 140, 1)
+        },
+        2 => {
+            // Masquerade. Ushers only admit an intact costume.
+            channel(mut s, PLATE, 250, 0, 1)
+            prop(mut s, COSTUME, 450, 0)
+            watch(mut s, 0, 710, 620, 983, -97)
+            channel(mut s, GRILLE, 818, 0, 1)
+            channel(mut s, GATE, 944, 0, 1)
+            stairs(mut s, 1100, 0, 943)
+            prop(mut s, CONTRACT, 722, 1)
+            prop(mut s, RUBY, 1110, 1)
+            light(mut s, 1, 447, 98, 270, 0)
+            prop(mut s, COVER, 598, 1)
+            prop(mut s, EXIT, 120, 1)
+        },
+        3 => {
+            // Painted winter. A turning flat opens the passage *and* the sightline.
+            s[START] = 1078
+            prop(mut s, KEY, 872, 0)
+            stairs(mut s, 641, 0, 472)
+            prop(mut s, RUBY, 116, 0)
+            light(mut s, 0, 342, 92, 254, 0)
+            channel(mut s, CRANK, 230, 1, 1)
+            prop(mut s, BELL, 356, 1)
+            channel(mut s, SCREEN, 636, 1, 1)
+            prop(mut s, COVER, 762, 1)
+            watch(mut s, 1, 910, 682, 1080, -92)
+            stairs(mut s, 1088, 1, 914)
+            channel(mut s, GRILLE, 710, 2, 2)
+            prop(mut s, CONTRACT, 476, 2)
+            prop(mut s, EXIT, 118, 2)
+        },
+        4 => {
+            // High wire. Leave the keyholder below to power a two-storey lift.
+            stairs(mut s, 260, 0, 423)
+            channel(mut s, PLATE, 668, 1, 1)
+            prop(mut s, COVER, 844, 1)
+            prop(mut s, RUBY, 1070, 1)
+            light(mut s, 1, 941, 84, 220, 0)
+            prop(mut s, COSTUME, 514, 0)
+            watch(mut s, 0, 773, 636, 961, -110)
+            lift(mut s, 1094, 0, 2, 1)
+            light(mut s, 2, 782, 100, 310, 0)
+            prop(mut s, COVER, 914, 2)
+            prop(mut s, CONTRACT, 542, 2)
+            prop(mut s, EXIT, 142, 2)
+        },
+        5 => {
+            // Split second. Two independently recorded landings open one gate.
+            s[START] = 533
+            channel(mut s, PLATE, 151, 0, 1)
+            stairs(mut s, 748, 0, 907)
+            channel(mut s, PLATE, 1080, 1, 2)
+            channel(mut s, GATE, 677, 1, 3)
+            channel(mut s, GATE, 928, 0, 2)
+            prop(mut s, RUBY, 1078, 0)
+            prop(mut s, BELL, 822, 1)
+            watch(mut s, 1, 432, 223, 575, 93)
+            prop(mut s, COVER, 472, 1)
+            stairs(mut s, 126, 1, 290)
+            prop(mut s, CONTRACT, 496, 2)
+            light(mut s, 2, 766, 117, 306, 0)
+            prop(mut s, EXIT, 1089, 2)
+        },
+        6 => {
+            // The mirror ball. One phantom cuts power to the searchlight.
+            s[START] = 1082
+            channel(mut s, PLATE, 877, 0, 1)
+            channel(mut s, GATE, 714, 0, 1)
+            prop(mut s, COSTUME, 551, 0)
+            light(mut s, 0, 365, 110, 214, 1)
+            stairs(mut s, 102, 0, 255)
+            channel(mut s, GRILLE, 403, 1, 1)
+            watch(mut s, 1, 667, 505, 921, -85)
+            channel(mut s, PLATE, 780, 1, 2)
+            channel(mut s, GATE, 946, 1, 3)
+            lift(mut s, 1093, 1, 2, 2)
+            prop(mut s, RUBY, 110, 1)
+            prop(mut s, BELL, 943, 2)
+            watch(mut s, 2, 470, 316, 818, 110)
+            prop(mut s, COVER, 696, 2)
+            prop(mut s, CONTRACT, 345, 2)
+            prop(mut s, EXIT, 100, 2)
+        },
+        7 => {
+            // Slate and rain. Turn off the dangerous lamps from below.
+            s[START_F] = 1
+            stairs(mut s, 395, 0, 233)
+            prop(mut s, RUBY, 127, 0)
+            channel(mut s, PLATE, 673, 0, 1)
+            light(mut s, 1, 513, 154, 198, 1)
+            light(mut s, 1, 839, 126, 242, 1)
+            prop(mut s, KEY, 652, 1)
+            channel(mut s, GATE, 947, 1, 1)
+            stairs(mut s, 1100, 1, 931)
+            prop(mut s, BELL, 1094, 2)
+            channel(mut s, CRANK, 812, 2, 1)
+            channel(mut s, SCREEN, 657, 2, 1)
+            watch(mut s, 2, 365, 210, 627, 124)
+            prop(mut s, COVER, 489, 2)
+            channel(mut s, GRILLE, 371, 2, 2)
+            prop(mut s, CONTRACT, 238, 2)
+            prop(mut s, EXIT, 91, 2)
+        },
+        8 => {
+            // Glass archive. A stable route for three parallel break-ins.
+            s[START] = 531
+            stairs(mut s, 376, 0, 219)
+            channel(mut s, PLATE, 125, 0, 1)
+            channel(mut s, PLATE, 504, 1, 2)
+            prop(mut s, COSTUME, 681, 0)
+            watch(mut s, 0, 934, 814, 1096, -99)
+            channel(mut s, PLATE, 1081, 0, 4)
+            channel(mut s, GATE, 661, 1, 7)
+            prop(mut s, RUBY, 112, 1)
+            prop(mut s, KEY, 865, 1)
+            lift(mut s, 1099, 1, 2, 4)
+            light(mut s, 2, 815, 95, 228, 0)
+            channel(mut s, GRILLE, 624, 2, 2)
+            prop(mut s, CONTRACT, 474, 2)
+            prop(mut s, EXIT, 141, 2)
+        },
+        9 => {
+            // Counterweight. The runner needs a chain of helpers from below.
+            prop(mut s, COSTUME, 271, 0)
+            watch(mut s, 0, 705, 437, 897, -118)
+            channel(mut s, PLATE, 1048, 0, 1)
+            lift(mut s, 478, 0, 1, 1)
+            channel(mut s, PLATE, 136, 1, 2)
+            channel(mut s, GATE, 672, 1, 3)
+            prop(mut s, COVER, 790, 1)
+            light(mut s, 1, 922, 127, 198, 0)
+            stairs(mut s, 1104, 1, 948)
+            channel(mut s, PLATE, 775, 2, 4)
+            prop(mut s, RUBY, 1096, 2)
+            channel(mut s, GATE, 609, 2, 7)
+            prop(mut s, CONTRACT, 355, 2)
+            prop(mut s, EXIT, 106, 2)
+        },
+        10 => {
+            // The black box. Ghosts can ring a bell and turn the flats too.
+            s[START] = 1082
+            prop(mut s, BELL, 959, 0)
+            channel(mut s, CRANK, 829, 0, 1)
+            channel(mut s, SCREEN, 712, 0, 1)
+            watch(mut s, 0, 332, 221, 645, 113)
+            prop(mut s, COVER, 478, 0)
+            channel(mut s, PLATE, 104, 0, 1)
+            lift(mut s, 1103, 0, 1, 1)
+            prop(mut s, COSTUME, 931, 1)
+            watch(mut s, 1, 474, 266, 736, 104)
+            channel(mut s, GRILLE, 645, 1, 1)
+            channel(mut s, PLATE, 176, 1, 2)
+            channel(mut s, GATE, 373, 1, 1)
+            prop(mut s, KEY, 496, 1)
+            stairs(mut s, 798, 1, 960)
+            prop(mut s, RUBY, 1100, 2)
+            channel(mut s, GRILLE, 810, 2, 2)
+            channel(mut s, GATE, 674, 2, 3)
+            light(mut s, 2, 523, 110, 253, 0)
+            prop(mut s, CONTRACT, 303, 2)
+            prop(mut s, EXIT, 100, 2)
+        },
+        _ => {
+            // Four bodies break the house's last clause. Escape after the bow.
+            s[START] = 531
+            channel(mut s, MARK, 141, 0, 1)
+            stairs(mut s, 340, 0, 493)
+            channel(mut s, MARK, 225, 1, 2)
+            prop(mut s, COSTUME, 718, 0)
+            watch(mut s, 0, 980, 855, 1102, -118)
+            channel(mut s, MARK, 1070, 0, 4)
+            channel(mut s, GATE, 633, 1, 7)
+            light(mut s, 1, 822, 99, 210, 0)
+            prop(mut s, COVER, 957, 1)
+            lift(mut s, 1096, 1, 2, 7)
+            prop(mut s, RUBY, 942, 2)
+            channel(mut s, MARK, 628, 2, 8)
+            channel(mut s, GATE, 450, 2, 15)
+            prop(mut s, EXIT, 128, 2)
+        },
+    }
+    // The midnight challenge plays an actual mirrored heist.
+    if s[MODE] == 1 {
+        s[START] = 1200 - s[START]
+        for i in 0..objects(s) {
+            let k = obj(i)
+            s[k + 1] = 1200 - s[k + 1]
+            if s[k] == WATCH {
+                let a = s[k + 3]
+                s[k + 3] = 1200 - s[k + 4]
+                s[k + 4] = 1200 - a
+                s[k + 5] = -s[k + 5]
+            }
+            if s[k] == STAIRS || s[k] == LIFT { s[k + 5] = 1200 - s[k + 5] }
+        }
+    }
+}

@@ -1,0 +1,219 @@
+namespace company
+
+// A bounded, eased sweep with exact integer endpoints. The light the painter
+// draws is the same one used for detection.
+priv fn spot(x: i32, reach: i32, period: i32, t: i32) -> i32 {
+    let phase = (t + x) % period
+    let ramp = std.num.min(phase, period - phase) * 200 / period
+    let eased = ramp * ramp * (300 - 2 * ramp) / 10000
+    x + (2 * eased - 100) * reach / 100
+}
+
+@export("heist_spot")
+pub fn lamp(x: i32, reach: i32, period: i32, t: i32) -> i32 {
+    spot(x, reach, period, t)
+}
+
+priv fn patrol(mut s: [i32]) {
+    for i in 0..s[N_GUARDS].to_u64() {
+        let g = GUARDS + i * GSIZE
+        let k = s[g + 3].to_u64()
+        let left = s[k + 3] * HZ
+        let right = s[k + 4] * HZ
+        let direction = s[g + 1]
+        let speed = ab(s[k + 5])
+        if s[MODE] == 1 { speed = speed + 24 }
+        s[g + 4] = 0
+        s[g + 5] = 0
+        if s[LURE] > 0 && s[LURE_F] == s[g + 2] {
+            direction = sign(s[LURE_X] * HZ - s[g])
+            if direction != 0 { s[g + 1] = direction }
+            s[g + 4] = 1
+            if ab(s[LURE_X] * HZ - s[g]) > 3 * HZ {
+                s[g] = s[g] + direction * 166
+                s[g + 5] = 166
+            }
+        } else {
+            if s[g] <= left { direction = 1 }
+            if s[g] >= right { direction = -1 }
+            s[g] = s[g] + direction * speed
+            s[g + 1] = direction
+            s[g + 5] = speed
+        }
+    }
+}
+
+priv fn expose(mut s: [i32]) {
+    let previous = s[DANGER]
+    s[DANGER] = 0
+    let rate: i32 = 0
+    let protected = s[HIDE] > 0 || s[MASK] > 0 || s[TRAVEL] > 0 || s[GRACE] > 0
+    if !protected {
+        for i in 0..s[N_GUARDS].to_u64() {
+            let g = GUARDS + i * GSIZE
+            if s[g + 2] != s[FLOOR] || s[g + 4] == 1 { continue }
+            let gx = s[g] / HZ
+            let dist = (px(s) - gx) * s[g + 1]
+            let reach: i32 = if s[QUIET] == 1 { 146 } else { 239 }
+            let behind: i32 = if s[QUIET] == 1 { 10 } else { 32 }
+            if dist >= -behind && dist <= reach && visible(s, s[FLOOR], gx, px(s)) {
+                rate = std.num.max(rate, if dist < 50 { 42 } else { 30 })
+                s[DANGER] = s[g + 3]
+                s[g + 4] = 2
+            }
+        }
+        for i in 0..objects(s) {
+            let k = obj(i)
+            if s[k] == SPOT && s[k + 2] == s[FLOOR] && (s[k + 5] == 0 || !has(s[POWER], s[k + 5])) {
+                let center = spot(s[k + 1], s[k + 3], s[k + 4], s[T])
+                if ab(center - px(s)) < 84 {
+                    rate = std.num.max(rate, 32)
+                    s[DANGER] = k.to_i32()
+                }
+            }
+        }
+    }
+    if rate > 0 {
+        if s[ASSIST] == 1 { rate = rate / 2 }
+        if s[ASSIST] == 2 { rate = 0 }
+        if s[MODE] == 2 && s[ASSIST] == 0 && s[s[DANGER].to_u64()] == WATCH { rate = rate + 5 }
+        s[HEAT] = std.num.min(1000, s[HEAT] + rate)
+        if previous == 0 && s[EVENT] == 0 && s[ASSIST] < 2 { s[EVENT] = EV_WARN }
+        if s[HEAT] > s[HIGH] { s[HIGH] = s[HEAT] }
+        if s[HEAT] > 680 { s[PENALTY] = 1 }
+        if s[HEAT] >= 1000 {
+            if profile(s, 32) && s[COAT] == 0 {
+                s[COAT] = 1
+                s[GRACE] = 118
+                s[HEAT] = 0
+                s[EVENT] = EV_SAVE
+            } else {
+                s[STATUS] = CAUGHT
+                s[EVENT] = EV_CAUGHT
+                s[ALARMS] = s[ALARMS] + 1
+            }
+        }
+    } else {
+        let cool = if s[HIDE] > 0 { 46i32 } else { 16i32 }
+        s[HEAT] = std.num.max(0, s[HEAT] - cool)
+    }
+}
+
+priv fn move_thief(mut s: [i32], direction: i32, input: i32) {
+    if s[TRAVEL] > 0 {
+        s[TRAVEL] = s[TRAVEL] - 1
+        if s[TRAVEL] == 0 {
+            let k = s[RIDE].to_u64()
+            s[X] = s[k + 5] * HZ
+            s[FLOOR] = s[DEST]
+            s[RIDE] = 0
+            s[GRACE] = std.num.max(s[GRACE], 12)
+        }
+        return
+    }
+    let axis = std.num.clamp(direction, -1, 1)
+    if s[HIDE] > 0 {
+        if axis == 0 && (input & 3) == 0 { return }
+        s[HIDE] = 0
+        s[EVENT] = EV_CLEAR
+        if has(input, ACTION) { return }
+    }
+    if axis != 0 || has(input, BURST) { s[BOW] = 0 }
+    if s[DASH] == 0 && axis != 0 { s[FACE] = axis }
+    if has(input, BURST) && s[REST] == 0 && s[MODE] != 2 {
+        s[DASH] = 15
+        s[REST] = if profile(s, 8) { 46 } else { 82 }
+        s[MASK] = 0
+        s[EVENT] = EV_DASH
+    }
+    s[QUIET] = if has(input, WALK) { 1 } else { 0 }
+    let max_speed: i32 = if s[QUIET] > 0 { 132 } else { 255 }
+    if s[DASH] > 0 {
+        s[VX] = s[FACE] * 634
+        s[DASH] = s[DASH] - 1
+    } else {
+        let a: i32 = if axis == 0 { 60 } else { 39 }
+        let diff = axis * max_speed - s[VX]
+        s[VX] = std.num.clamp(s[VX] + std.num.clamp(diff, -a, a), -max_speed, max_speed)
+    }
+    let next = std.num.clamp(s[X] + s[VX], LEFT * HZ, RIGHT * HZ)
+    let prev = s[BLOCK]
+    s[BLOCK] = 0
+    for i in 0..objects(s) {
+        let k = obj(i)
+        if s[k + 2] != s[FLOOR] || !locked(s, k) { continue }
+        let door = s[k + 1] * HZ
+        let side = sign(door - s[X])
+        if (door - next) * side < 24 * HZ && s[VX] * side > 0 {
+            next = door - side * 24 * HZ
+            s[VX] = 0
+            s[DASH] = 0
+            s[BLOCK] = k.to_i32()
+            if s[BLOCK] != prev { s[EVENT] = EV_BLOCK }
+        }
+    }
+    s[X] = next
+}
+
+@export("heist_tick")
+pub fn tick(mut s: [i32], direction: i32, input: i32) -> i32 {
+    if s[STATUS] != LIVE || s[T] >= MAX_TICKS { return 0 }
+    if s[ACTIVE] == 0 && input == 0 && direction == 0 { return 0 }
+    s[ACTIVE] = 1
+    s[T] = s[T] + 1
+    s[EVENT] = 0
+    s[USE] = 0
+    s[MASK] = decay(s[MASK])
+    s[REST] = decay(s[REST])
+    s[GRACE] = decay(s[GRACE])
+    s[LURE] = decay(s[LURE])
+    s[TURN] = decay(s[TURN])
+    s[ACT] = decay(s[ACT])
+    conduct(mut s)
+    pressure(mut s)
+    let occupied = s[HIDE] > 0 || s[TRAVEL] > 0
+    move_thief(mut s, direction, input)
+    focus(mut s)
+    if !occupied { interact(mut s, input) }
+    pressure(mut s)
+    patrol(mut s)
+    if s[STATUS] == LIVE { expose(mut s) }
+    if s[STATUS] == LIVE && s[T] >= s[LIMIT] {
+        s[STATUS] = TIMEOUT
+        s[EVENT] = EV_END
+    }
+    focus(mut s)
+    store_frame(mut s)
+    s[EVENT]
+}
+
+test "the beam turns at its two painted limits" {
+    assert spot(600, 90, 300, 0) == 510
+    assert spot(600, 90, 300, 150) == 690
+    assert spot(600, 90, 300, 300) == 510
+}
+
+test "two storeys must connect with functional stairs or a lift" {
+    let s: [i32; 384] = [0; 384]
+    for id in 0..12 {
+        s[SCENE] = id.to_i32()
+        paint(mut s)
+        let exits: i32 = 0
+        let papers: i32 = 0
+        for i in 0..objects(s) {
+            let k = obj(i)
+            assert s[k + 1] >= LEFT && s[k + 1] <= RIGHT
+            if s[k] == EXIT { exits = exits + 1 }
+            if s[k] == CONTRACT { papers = papers + 1 }
+            if s[k] == STAIRS || s[k] == LIFT {
+                let match_found = false
+                for j in 0..objects(s) {
+                    let u = obj(j)
+                    if s[u] == s[k] && s[u + 1] == s[k + 5] && s[u + 2] == s[k + 3] { match_found = true }
+                }
+                assert match_found
+            }
+        }
+        assert exits == 1 && (papers == 1 || id == 11)
+    }
+}

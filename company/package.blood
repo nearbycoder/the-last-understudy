@@ -1,0 +1,5 @@
+Package {
+    name: "company"
+    version: "1.0.0"
+    ffi: Ffi { symbols: ["heist_*"] }
+}
