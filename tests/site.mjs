@@ -132,15 +132,27 @@ async function controller(){
   assert.ok(await p.locator('.poster .admit').evaluate(el=>el===document.activeElement));
   await pad(p,14);await pad(p,0);
   assert.ok(await p.locator('#cellar').isVisible());
-  await pad(p,1);assert.ok(await p.locator('#cellar').isHidden());
-  await pad(p,15);
-  await p.evaluate(()=>{window.pressPad(9,true);window.framesForTest(1)});
+  // Close and press Start before the browser dispatches the deferred
+  // dialog close event. Input must follow the current open attribute.
+  const closed=await p.evaluate(()=>{
+    window.pressPad(1,true);window.framesForTest(1);
+    window.pressPad(1,false);window.framesForTest(1);
+    const closed=!document.querySelector('#cellar').open;
+    window.pressPad(9,true);window.framesForTest(1);
+    return closed;
+  });
+  assert.equal(closed,true);
+  await p.waitForURL(url+'play/');
   await p.waitForSelector('body[data-screen="title"]');
   assert.equal(p.url(),url+'play/');
   await p.context().close();
   console.log('Simulated gamepad opened the trapdoor, backed out and entered Play.');
 }
 try {
-  await staticFiles();await playbill();await mobile();await controller();
+  if(process.argv.includes('pad')){
+    for(let i=0;i<6;i++)await controller();
+  }else{
+    await staticFiles();await playbill();await mobile();await controller();
+  }
   assert.deepEqual(env.errors,[]);
 }finally{await env.close()}

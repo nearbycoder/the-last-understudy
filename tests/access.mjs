@@ -26,6 +26,7 @@ async function suite(touch){
   await cmd(p,'guide');await audit(p,'Guide');await cmd(p,'back');
   await cmd(p,'start');await f(p,60);await audit(p,'Stage Door');
   await cmd(p,'pause');await audit(p,'Pause');
+  await cmd(p,'fresh');await audit(p,'Restart confirmation');await cmd(p,'back');
   await cmd(p,'settings');await audit(p,'Settings');
   await cmd(p,'back');await cmd(p,'resume');
   await press(p,'ArrowRight',52);await press(p,'r');
@@ -36,6 +37,9 @@ async function suite(touch){
   await cmd(p,'settings');await cmd(p,'assist');await cmd(p,'back');await cmd(p,'retry');
   const s=await state(p);
   assert.equal(s.assistance,1);assert.equal(s.limit,20*60);
+  assert.equal(s.n,1);
+  await cmd(p,'pause');await cmd(p,'fresh');await cmd(p,'again');
+  assert.equal((await state(p)).n,0);
   await cmd(p,'pause');await cmd(p,'crew');await audit(p,'Company');await cmd(p,'back');
   await cmd(p,'book');await audit(p,'Casebook');
   await p.context().close();

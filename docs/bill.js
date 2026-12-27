@@ -7,7 +7,7 @@ const all=s=>Array.from(document.querySelectorAll(s));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const music=$('#orchestra'),whisper=$('#cue'),trailer=$('video');
 const overture=$('#overture');
-let step=0,lastDialog=null,noticeTimer;
+let step=0,noticeTimer;
 // Some browsers ignore the default attribute. Set it once, then leave
 // subtitle selection to the viewer, including when the trailer is replayed.
 trailer.addEventListener('playing',()=>{
@@ -160,7 +160,7 @@ document.addEventListener('click',e=>{
   if(typeof panel?.showModal!=='function')return;
   e.preventDefault();
   if(panel.id==='gallery')showPlate(step);
-  stopAudio();lastDialog=panel;
+  stopAudio();
   panel.showModal();panel.scrollTop=0;
   if(panel.id==='trailer'){
     trailer.currentTime=0;
@@ -174,13 +174,12 @@ for(const dialog of all('dialog')){
     if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close();
   });
   dialog.addEventListener('close',()=>{
-    if(dialog.id==='trailer')trailer.pause();
-    lastDialog=null;
+    if(dialog.id==='trailer'&&!dialog.open)trailer.pause();
   });
 }
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&$('.house').classList.contains('menu')){toggleMenu(false);$('#contents').focus()}
-  if(lastDialog?.id!=='gallery')return;
+  if(!$('#gallery').open)return;
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
     e.preventDefault();showPlate(step+(e.key==='ArrowLeft'?-1:1));
   }
@@ -208,24 +207,25 @@ function pollPad(){
   const press=down.findIndex((d,i)=>d&&!prev[i]);
   prev=down;
   if(press===-1||document.hidden||!document.hasFocus())return;
-  const root=lastDialog||document;
+  // The close event fires later. Follow the current top layer instead.
+  const dialog=$('dialog[open]'),root=dialog||document;
   const items=[...root.querySelectorAll('a[href]:not(.skip),button,summary,video')]
     .filter(el=>el.getClientRects().length&&!el.disabled);
   const selected=document.activeElement,idx=items.indexOf(selected);
   const start=$('.poster .admit');
   document.body.classList.add('pad-nav');
   if(press===1){
-    if(lastDialog)lastDialog.close();
+    if(dialog)dialog.close();
     else if($('.house').classList.contains('menu')){toggleMenu(false);$('#contents').focus()}
     else start.focus();
-  }else if(press===9&&!lastDialog)start.click();
+  }else if(press===9&&!dialog)start.click();
   else if(press===0){
     if(idx===-1)start.focus();
     else if(selected===trailer){if(trailer.paused)play(trailer);else trailer.pause()}
     else selected.click();
   }else if(press>=12&&press<=15){
     const d=press===12||press===14?-1:1;
-    if(lastDialog?.id==='gallery'&&press>=14)showPlate(step+d);
+    if(dialog?.id==='gallery'&&press>=14)showPlate(step+d);
     else if(selected===trailer&&press>=14)trailer.currentTime=Math.max(0,trailer.currentTime+5*d);
     else {
       const next=idx<0?start:items[(idx+d+items.length)%items.length];

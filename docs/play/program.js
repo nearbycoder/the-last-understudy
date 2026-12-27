@@ -70,6 +70,22 @@ export const company=[
 ];
 export const years=n=>n+' year'+(n===1?'':'s');
 
+// A small coda for each complete set of five seals in the casebook.
+export const post=[
+  ['Rue des Lilas','You left a button in my sewing box. I stitched it on the dress I wore for my birthday. And the next one. And the one after that.'],
+  ['The school gate','I woke the girls with the service bell, as promised. They took it away. I now get breakfast in bed at five past six, sharp.'],
+  ['North pier','I sang into the wind today. A gull tried to take the high part. We have agreed to meet here again tomorrow.'],
+  ['The winter garden','We hired the bandstand for a dance. It began to snow and I stood quite still in the middle of the floor. Everyone else did, too.'],
+  ['Market square','The fruit seller wanted a moon for his little girl. I made her one from a broken chandelier. You can see it from the tram.'],
+  ['Sunday, at home','I have learned a new trick. A whole afternoon can vanish if you put a good book in one hand and a pear in the other.'],
+  ['The river ferry','First engagement on the drums. The boat shuddered on the downbeat. Nobody noticed the steam engine had stopped.'],
+  ['Platform seven','The cloak has a second pocket, inside the lining. Look there before you pay for your ticket. You’re coming to visit, aren’t you?'],
+  ['The free library','A man brought his book back forty years late. He stood at the desk, hat in hand. I showed him the blank page where the fine would go.'],
+  ['Across the canal','I still rig wires. Today they carried twelve rows of washing across the water. The wind came up and we had ourselves a ballet.'],
+  ['The locksmith’s shop','I keep the last lock on the counter. When the schoolchildren bow to it, I slip them a sweet. They’re teaching the dog.'],
+  ['No forwarding address','I took the watch to bits this morning. A pin fell out, then a spring, then a tiny brass seat for a thirteenth passenger. Rook, I saved it for you.']
+];
+
 export const modes=['Story','Night Shift','Bare Hands','Guest'];
 export const conditions=[
   'Recover contracts and spend liberated years on your company.',

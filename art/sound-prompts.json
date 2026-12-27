@@ -1,0 +1,288 @@
+{
+  "gilt": {
+    "seconds": 80,
+    "caption": {
+      "description": "A wholly original, instrumental chamber orchestra score for sneaking through an art deco opera house at midnight. 120 bpm, steady sly pizzicato double bass and violas, a velvet low bass clarinet plays a short crooked rising question, playful muted trumpet answers in syncopated fragments. Occasional xylophone like a ticking clock. Dark, elegant, poised, rhythmic, a fun heist with real danger. In the middle, hushed fast bowed violins and a rising harmonic sequence intensify the chase, then the sly low plucks return in the last eight bars. Clean, warm close recordings, use the full duration for music, even level, continuous 4/4 groove across the loop seam, no long pauses or fade, no speech or singing, no sound effects.",
+      "instruments": [
+        "pizzicato strings",
+        "bass clarinet",
+        "muted trumpet",
+        "xylophone",
+        "brushed cymbals"
+      ],
+      "genres": [
+        "chamber music",
+        "film score"
+      ]
+    }
+  },
+  "midnight": {
+    "seconds": 90,
+    "caption": {
+      "description": "Seamless looping instrumental chamber orchestra, an original late-night noir heist score. In a rainy 1930s city, a daring thief conducts several shadow selves through the maze of guards. Restless low ostinato in cello and soft tiptoe eighth-note pizzicato alternating bass with dropped beats at brisk 132 bpm. An off-kilter muted flugelhorn theme, silvery flute in brief reply, increasingly sweeping string counterpoint through the middle; precise restrained brushes, a wry dangerous caper. Rich, dark and spacious live acoustic sound. No ending or pause, return to the original pizzicato groove for last eight bars for looping. No voices, no dialogue, no vocals or sound effects.",
+      "instruments": [
+        "cello",
+        "flute",
+        "muted flugelhorn",
+        "brush kit",
+        "pizzicato strings"
+      ]
+    }
+  },
+  "curtaincall": {
+    "seconds": 25,
+    "caption": {
+      "description": "Original instrumental orchestral finale for the moment the clock starts again after a century, an exhausted thief is free to walk into the sunrise. Begins with an expressive clear solo oboe high above low bowed cello, harp and muted pizzicato, opens into warm aching, ascending full strings joined by subtle horn and sparkling celesta, resolves into a joyful restful, heart-catching luminous major chord at 22 seconds. Chamber orchestra, cinematic trailing decay. No vocals or sound effects or speech."
+    }
+  },
+  "velvet": {
+    "seconds": 46,
+    "caption": {
+      "description": "An original 46 second, instrumental trailer score for a sumptuous 1930s nocturnal opera house heist. Starts with a single taut string pluck answered by a chiming celesta. Builds a clock-ticking syncopated 124 bpm pulse in chamber strings and woody bassoon. Sweeping urgent strings, swooping clarinets, snare and muted jewel-like brass push forward, surging with a turn to triumphant major. A theatrical sharp final orchestral stab at 43.5 seconds then let the hall ring out. No singing, no voices, no spoken words, no sound effects. Rich acoustic hall sound but clean and punchy. Leave space for a dry voiceover.",
+      "instruments": [
+        "orchestral strings",
+        "bassoon",
+        "French horns",
+        "celesta",
+        "snare drum"
+      ]
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 7.5,
+        "description": "Delicate waiting tension, pinch of plucked strings and fine chiming celesta."
+      },
+      {
+        "start": 7.5,
+        "end": 23,
+        "description": "A sly stalking orchestral caper groove builds. Brisk bassoon answers pizzicato string figures."
+      },
+      {
+        "start": 23,
+        "end": 35,
+        "description": "Players go for broke, bowed strings rush to a gallop, snare drives a daring escape."
+      },
+      {
+        "start": 35,
+        "end": 43.6,
+        "description": "Triumphant horns and full orchestra, emphatic three-hit finale."
+      },
+      {
+        "start": 43.6,
+        "end": 46,
+        "description": "Final chord rings out to silence."
+      }
+    ]
+  },
+  "rooker": {
+    "seconds": 36,
+    "caption": {
+      "description": "A series of distinct, separated stage whispers directly into a close dry studio microphone. A backstage lookout helping a friend escape. Stay very hushed but intelligible throughout, urgent when there's danger, quietly relieved at the end. One voice. An actual beat of silence between each cue. No effects, no music, no other voices.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.45,
+        "end": 2.65,
+        "text": "Stay out of the light."
+      },
+      {
+        "start": 3.4,
+        "end": 5.75,
+        "text": "Leave your shadow on the switch."
+      },
+      {
+        "start": 6.65,
+        "end": 8.9,
+        "text": "There's your understudy."
+      },
+      {
+        "start": 9.7,
+        "end": 12.1,
+        "text": "Get that contract out of here."
+      },
+      {
+        "start": 13.1,
+        "end": 14.5,
+        "text": "Watch the guard."
+      },
+      {
+        "start": 15.45,
+        "end": 17.5,
+        "text": "That's your way up."
+      },
+      {
+        "start": 18.3,
+        "end": 20.05,
+        "text": "Take the mask."
+      },
+      {
+        "start": 20.9,
+        "end": 22.6,
+        "text": "Now, move."
+      },
+      {
+        "start": 23.5,
+        "end": 25.35,
+        "text": "Once more, from the top."
+      },
+      {
+        "start": 26.25,
+        "end": 28.1,
+        "text": "You're clear."
+      },
+      {
+        "start": 29.15,
+        "end": 31.55,
+        "text": "All together. Take a bow."
+      },
+      {
+        "start": 32.6,
+        "end": 35.35,
+        "text": "Listen. It's morning."
+      }
+    ]
+  },
+  "sable": {
+    "seconds": 40,
+    "caption": {
+      "description": "Intimate close-mic dramatic monologue. A thief recounting a dangerous opera-house robbery to a confidant in a booth at midnight. The first lines are very quiet and haunted. Turn wry and conspiratorial at 'one thing', crisp and quick as the plan falls into place. A low, determined last line. Articulate studio voice alone, dry sound, complete silent pauses between lines. No other sounds or music.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.45,
+        "end": 3.35,
+        "text": "I came here to steal a watch."
+      },
+      {
+        "start": 4.2,
+        "end": 7.1,
+        "text": "Then I saw what they kept in the vault."
+      },
+      {
+        "start": 8,
+        "end": 12.9,
+        "text": "Every encore costs each singer a year of their life."
+      },
+      {
+        "start": 13.8,
+        "end": 16.95,
+        "text": "There's one thing the house didn't count on."
+      },
+      {
+        "start": 18,
+        "end": 21.2,
+        "text": "Every time I turn back the clock,"
+      },
+      {
+        "start": 21.9,
+        "end": 24.6,
+        "text": "I get another accomplice."
+      },
+      {
+        "start": 25.6,
+        "end": 27.6,
+        "text": "She takes the switch."
+      },
+      {
+        "start": 28.25,
+        "end": 30.5,
+        "text": "I slip past the guard."
+      },
+      {
+        "start": 31.25,
+        "end": 34.5,
+        "text": "And tonight, we steal back every year."
+      },
+      {
+        "start": 36,
+        "end": 39.1,
+        "text": "The Last Understudy."
+      }
+    ]
+  },
+  "foley": {
+    "seconds": 26,
+    "caption": {
+      "description": "A meticulously recorded collection of isolated crisp cinematic foley sounds, close microphone perspective, dry with silent gaps between events, different opera-house heist objects handled one by one. No music. No speech. Stone shoes, bronze latch, switch, service bell, whisper of paper, swishing fabric, vault lock, elevator, police whistle. Clear transient and natural decay."
+    },
+    "sections": [
+      {
+        "start": 0.1,
+        "end": 3,
+        "description": "Measured stealthy leather shoe steps on polished wooden floor, four light separate steps."
+      },
+      {
+        "start": 3.8,
+        "end": 5.5,
+        "description": "A sharp double metallic clack as a brass toggle switch flips."
+      },
+      {
+        "start": 6.3,
+        "end": 8.3,
+        "description": "One bright hotel desk bell struck, ringing out naturally."
+      },
+      {
+        "start": 9.1,
+        "end": 10.6,
+        "description": "Swift swish of a silk cloak flying past."
+      },
+      {
+        "start": 11.5,
+        "end": 13.2,
+        "description": "A thick sheet of parchment rustles and tears in half."
+      },
+      {
+        "start": 14,
+        "end": 16.6,
+        "description": "Several clicks then a big heavy safe bolt slides across with a deep solid impact."
+      },
+      {
+        "start": 17.1,
+        "end": 20.2,
+        "description": "Small mechanical cage lift chain and wheels rattle, click to a stop."
+      },
+      {
+        "start": 21,
+        "end": 22.8,
+        "description": "Short shrill watchman's whistle, double chirp."
+      },
+      {
+        "start": 23.4,
+        "end": 25.5,
+        "description": "Low hollow wooden door slams with a short resonant thud."
+      }
+    ]
+  },
+  "timepiece": {
+    "seconds": 16,
+    "caption": {
+      "description": "Isolated close up foley in absolute silence. A large antique mechanical pocket watch. Begin with regular escapement ticking, dry precise light tocks. Then the winding crown spins backward at manic speed, swelling to a sudden stop with a very clean metallic snap. At the end the jeweled bell inside it sounds one sustained, clear, luminous high chime that fades to silence. No talking, no music."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 5,
+        "description": "Five precise sharp ticks of a pocket watch mechanism, spaced a second apart."
+      },
+      {
+        "start": 5.6,
+        "end": 9.5,
+        "description": "Rapid ratcheting of a watch spring winding, spins faster and faster to a sudden sharp clack."
+      },
+      {
+        "start": 10.6,
+        "end": 15.8,
+        "description": "A striking single bright silver chime shimmers, rings gently to silence."
+      }
+    ]
+  },
+  "soles": {
+    "seconds": 6,
+    "caption": {
+      "description": "Isolated footsteps for a game, dry and very clear, close mic. Eight brisk but soft separate leather shoe footsteps across a wooden theatre stage. A distinct scuff and tap from each step, with very slight sole creaks, separated by short rests. Natural foley on a quiet floor. Absolute silence in the background, no music or voices."
+    }
+  }
+}

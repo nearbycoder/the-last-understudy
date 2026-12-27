@@ -1,5 +1,5 @@
 import * as L from './layout.js';
-import {cases,role,company,number,clock,secs,modes,motionNames,conditions,assists,years} from './program.js';
+import {cases,role,company,number,clock,secs,modes,motionNames,conditions,assists,years,post} from './program.js';
 import {icon,mark,ornament,coffee,source} from '../deco.js';
 import {cameo,portrait} from '../cameos.js';
 
@@ -14,6 +14,7 @@ const small=txt=>'<p class="sub">'+txt+'</p>';
 const subtitle=txt=>'<p class="sub" aria-live="polite" id="line">Rook · “'+txt+'”</p>';
 const link=(href,txt,ico)=>'<a class="quiet-link" target="_blank" rel="noopener" href="'+href+'">'+icon(ico)+' '+txt+'</a>';
 const yn=x=>x?'On':'Off';
+const mail=s=>post.map((_,i)=>i).filter(i=>s[L.BADGES+i]===31);
 const actions=(name,value,txt)=>button(name,'<span>'+txt+'</span><strong>'+value+' '+icon('right')+'</strong>','','option');
 const tabs=(key,items,chosen)=>'<div class="tabs">'+items.map((name,i)=>button(key+':'+i,name,'','','aria-pressed="'+(i===chosen)+'"')).join('')+'</div>';
 function funds(s) {
@@ -58,7 +59,8 @@ export function menu(a) {
         '<p>'+brief+'</p>'+stack(button('resume','Resume','play','cta','autofocus')+
         row(button('retry','Retry loop','retry')+button('edit','Edit takes','edit'))+
         row(button('guide','Field guide','help')+button('settings','Settings','settings'))+
-        (guest?'':row(fields+team)))+row(button('home','Title screen','back','plain')+link(coffee,'Buy Me a Coffee','coffee'))+
+        (guest?'':row(fields+team)))+row(button('home','Title screen','back','plain')+button('fresh','Restart heist','retry','plain'))+
+        link(coffee,'Buy Me a Coffee','coffee')+
         small(a.storage?'Progress saved on this device.':'Storage unavailable. Keep this tab open to preserve progress.'));
     case 'loss':{
       const caught=g.status===L.CAUGHT;
@@ -67,7 +69,7 @@ export function menu(a) {
         '<p>'+(caught?(s[s[L.DANGER]]===L.SPOT?'Wait for the beam to move toward you, then dash through it.':'Break the sightline. Try a costume, a bell or a curtain recess.'):'Record a helper or change your route. Rehearsal mode gives you more time.')+'</p>'+
         stack(button('retry','Retry loop','retry','cta','autofocus')+button('edit','Scrub back or recast','edit')+
         row(button('guide','Hint','help')+button('settings','Assistance','settings'))+
-        button('home','Title screen','back','plain'))+small('Your saved shadows are still on the job.')+
+        row(button('home','Title screen','back','plain')+button('fresh','Restart heist','retry','plain')))+small('Your saved shadows are still on the job.')+
         (p.captions&&a.score.said.has(9)?subtitle('Once more, from the top.'):''));
     }
     case 'win': {
@@ -100,7 +102,9 @@ export function menu(a) {
         (note?small(note):'')+funds(s)+'</div>'+
         (p.captions&&!final?subtitle('You’re clear.'):'')+
         stack(button(final?'ending':showNext?'next':'book',final?'Step into morning':showNext?'Next · '+cases[id+1][0]:'Choose another heist','right','cta','autofocus')+
-        row(team+button('again','Replay heist','retry')))+button('home','Title screen','','plain'));
+        row(team+button('again','Replay heist','retry'))+
+        (s[L.BADGES+id]===31?button('post:'+id,'Postcard from '+person,'page'):'')+
+        button('home','Title screen','','plain')));
     }
     case 'ending':
       return box('<canvas id="dawn" role="img" aria-label="The twelve performers chase the first tram across a bridge at sunrise."></canvas>'+
@@ -108,7 +112,8 @@ export function menu(a) {
         '<p class="line">The first tram of the morning passes the stage door. Twelve people are late for it.</p>'+
         '<p>In the street, Sylvie laughs. You all run for the next one. For once, the clock is allowed to keep going.</p>'+
         (p.captions?subtitle('Listen. It’s morning.'):'')+funds(s)+
-        '<p><b>Night Shift</b> and <b>Bare Hands</b> are open. Revisit any heist in the casebook to earn both seals.</p>'+
+        (mail(s).length===12?'<p><b>Twelve postcards.</b> You take down the old playbill. Tomorrow, there’ll be a little post office where the ticket booth used to be.</p>':
+        '<p><b>Night Shift</b> and <b>Bare Hands</b> are open. Collect all five seals in a heist for a postcard from its performer.</p>')+
         stack(button('book','Open the casebook','moon','cta','autofocus')+row(team+button('home','Title screen','back')))+
         small('A game by nearbycoder · Music and voices made with OpenAI Sound')+link(source,'Source & credits','code'),'ending');
     case 'settings':
@@ -159,6 +164,7 @@ export function menu(a) {
     case 'book':{
       const medals=['Cleared','Garnet','Clean','Night Shift','Bare Hands'];
       const selected=done?a.mode:0;
+      const cards=mail(s);
       const choices=cases.slice(0,L.SCENES).map(([name,person],i)=>{
         const locked=i>s[L.TOTAL],flags=s[L.BADGES+i],best=s[[L.BEST,L.NIGHT_BEST,L.BARE_BEST][selected]+i];
         return button('case:'+i,'<span>'+number(i+1)+' · '+(locked?'Locked':person)+(locked?icon('lock'):'')+'</span>'+
@@ -167,13 +173,29 @@ export function menu(a) {
           locked?'disabled':'aria-description="'+(flags?medals.filter((_,m)=>flags&(1<<m)).join(', '):'Ready')+'"');
       }).join('');
       const earned=s.slice(L.BADGES,L.BADGES+L.SCENES).reduce((n,f)=>n+medals.filter((_,i)=>f&(1<<i)).length,0);
-      return box(close()+head('The house register','Casebook')+funds(s)+
+      return box(close()+head('The house register','Casebook')+
+        (cards.length?row(funds(s)+button('post:'+cards[0],'Postcards · '+cards.length+' / 12','page','plain')):funds(s))+
         (done?tabs('mode',modes.slice(0,L.GUEST),selected):'')+small(conditions[selected])+
         '<div class="grid">'+choices+'</div>'+
         small(earned+' / 60 seals · Escaped, Garnet, Clean, Night Shift, Bare Hands. Finish without assistance or exposure above 68% for Clean.')+
-        small(done?'Switch modes above to replay any heist.':'Finish the last bow to unlock two challenge productions.')+
+        (done?(cards.length===12?'':small('A performer sends a postcard when you collect all five seals for their heist.')):
+          small('Finish the last bow to unlock two challenge productions.'))+
         row(button('back','Back','back','cta','autofocus')+(done?button('ending','Epilogue','moon'):'')),'wide');
     }
+    case 'post':{
+      const i=a.letter,cards=mail(s),n=cards.indexOf(i);
+      const [place,text]=post[i];
+      const turn=(dir,name,glyph)=>button('post:'+cards[(n+cards.length+dir)%cards.length],name,glyph,'outline','data-turn="'+dir+'"');
+      return box(close()+'<span class="eyebrow">Postcards · '+number(n+1)+' / '+number(cards.length)+'</span>'+
+        '<article class="letter" aria-live="polite"><div class="postmark"><span>Opera<br>district</span>'+cameo(i)+'</div>'+
+        '<h2>'+place+'</h2><p>'+text+'</p><p class="sign">— '+cases[i][1]+'</p></article>'+
+        row((cards.length>1?turn(-1,'Previous','left'):'')+button('back','Back','','cta','autofocus')+
+          (cards.length>1?turn(1,'Next','right'):'')),'correspondence');
+    }
+    case 'reset':
+      return box(head('Start over','Restart this heist?')+
+        '<p>Erase the takes and reset the timer for '+title+'. Your personal bests, seals, rescues and company stay with you.</p>'+
+        row(button('back','Keep takes','back','cta','autofocus')+button('again','Restart heist','retry')));
     case 'confirm':
       return box(head('Change of plans','Leave this heist?')+
         '<p>Your recorded takes in this room will be lost. Your company, years and rescues stay with you.</p>'+

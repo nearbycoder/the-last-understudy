@@ -151,7 +151,7 @@ class Production {
       this.draw();
       return;
     }
-    this.score.pause(['pause','edit','guide','book','confirm','settings','crew'].includes(view));
+    this.score.pause(['pause','edit','guide','book','post','reset','confirm','settings','crew'].includes(view));
     if(view==='title'){
       this.paths=[];
       this.score.clearLines();
@@ -272,6 +272,18 @@ class Production {
     if(cmd==='resume'){this.show('live');return}
     if(cmd==='next'){this.start(g.id+1,0);return}
     if(cmd==='again'){this.start(g.id,s[L.MODE]);return}
+    if(cmd==='fresh'){this.open('reset');return}
+    if(cmd==='post'){
+      if(s[L.BADGES+v]!==31||this.guest)return;
+      const turn=document.activeElement?.dataset.turn;
+      this.letter=v;
+      if(this.view!=='post')this.open('post');
+      else {
+        this.refresh();
+        if(turn)this.controls.focus('[data-turn="'+turn+'"]');
+      }
+      return;
+    }
     if(cmd==='ending'){this.show('ending');return}
     if(['guide','crew','settings','edit','book'].includes(cmd)){
       if(cmd==='book')this.mode=s[L.MODE];

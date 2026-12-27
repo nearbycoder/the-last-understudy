@@ -10,7 +10,9 @@
     "test": "node --test tests/*.test.mjs",
     "qa": "node tests/stage.mjs",
     "qa:site": "node tests/site.mjs",
+    "qa:media": "node tests/media.mjs",
     "qa:access": "node tests/access.mjs",
+    "qa:seals": "node tests/seals.mjs",
     "qa:controls": "node tests/complete.mjs",
     "qa:realtime": "node tests/realtime.mjs"
   },
