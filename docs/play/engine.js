@@ -27,6 +27,7 @@ function unpack(str) {
 
 export class Theatre {
   constructor(module) {
+    this.module = module;
     const e = this.exports = new WebAssembly.Instance(module).exports;
     e.__wasm_call_ctors?.();
     const n = this.n = e.heist_size();
@@ -74,6 +75,17 @@ export class Theatre {
   }
   spot(o,t) { return this.exports.heist_spot(o.x,o.a,o.b,t); }
   price(i) { return this.exports.heist_price(i); }
+  // Replay the cast on a separate arena when the editor looks beyond the
+  // live playhead. A preview can never spend or grant a year.
+  projection() {
+    const copy = new Theatre(this.module);
+    copy.state.set(this.state);
+    copy.readSet();
+    copy.call('retry');
+    const last=Math.max(0,...this.state.slice(L.LENGTHS,L.LENGTHS+this.count));
+    while(copy.time<last && copy.status===L.LIVE) copy.tick(0,L.WAIT);
+    return copy;
+  }
   unlock(i) { return this.exports.heist_unlock(i); }
   snapshot() {
     const s = this.state;

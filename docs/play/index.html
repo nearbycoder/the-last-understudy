@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#120e15">
+<meta name="description" content="Play The Last Understudy, a free time-loop stealth heist through a midnight opera house.">
+<title>Play The Last Understudy</title>
+<link rel="icon" href="../media/crest.svg">
+<link rel="preload" href="../media/cover.webp" as="image">
+<link rel="preload" href="../fonts/bodoni.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../identity.css">
+<link rel="stylesheet" href="./play.css">
+</head>
+<body data-screen="loading">
+<main id="game" aria-label="The Last Understudy">
+  <div id="room" hidden>
+    <header class="hud">
+      <div class="heading">
+        <span id="case-no" class="eyebrow"></span>
+        <h2 id="case-title"></h2>
+      </div>
+      <button id="clock" data-command="wait" title="Wait for your shadows (H)" aria-label="Start the clock and wait">
+        <span class="time-name"><i data-icon="watch"></i><b id="time">16.0</b><em>sec</em></span>
+        <span class="track"><span id="sand"></span><span id="notches"></span></span>
+        <span id="slots" aria-label="Recorded takes"></span>
+      </button>
+      <div class="satchel">
+        <span id="inventory" aria-label="Items"></span>
+        <button class="square" data-command="mute" title="Toggle sound (M)" aria-label="Mute sound"></button>
+        <button class="square" data-command="pause" title="Pause (Esc)" aria-label="Pause game"><i data-icon="pause"></i></button>
+      </div>
+    </header>
+    <div id="sightline">
+      <span id="risk"></span><span id="mission"></span><span id="perk"></span>
+    </div>
+    <div id="stagebox">
+      <canvas id="stage" aria-label="Side view of the current heist. Tap a floor to move or a nearby prop to use it." role="img"></canvas>
+      <div id="caption" hidden aria-live="polite"></div>
+      <div id="toast" aria-live="polite" hidden></div>
+    </div>
+    <canvas id="floorplan" aria-label="Full building plan. Tap a position to walk toward it." role="img"></canvas>
+    <div id="note" aria-live="polite"></div>
+    <nav id="keys" aria-label="Heist controls"></nav>
+  </div>
+  <section id="over" aria-label="Game menu">
+    <div class="ticket loading" role="status"><span class="eyebrow">The Last Understudy</span><p>Opening the stage door…</p></div>
+  </section>
+  <div id="quiet" role="status" hidden></div>
+</main>
+<noscript>This heist needs JavaScript and WebAssembly.</noscript>
+<script type="module" src="./play.js"></script>
+</body>
+</html>

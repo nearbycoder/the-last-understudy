@@ -93,3 +93,14 @@ pub fn remove(mut s: [i32], slot: i32) -> i32 {
     reset(mut s)
     1
 }
+
+@export("heist_trim")
+pub fn trim(mut s: [i32], slot: i32, end: i32) -> i32 {
+    if s[STATUS] == CLEAR || slot < 0 || slot >= s[COUNT] || end < 1 { return 0 }
+    let index = LENGTHS + slot.to_u64()
+    if end >= s[index] { return 0 }
+    s[index] = end
+    s[BEAT] = s[BEAT] + s[T]
+    reset(mut s)
+    1
+}
