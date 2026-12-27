@@ -222,6 +222,7 @@ export class Stage {
     c.beginPath();c.rect(0,0,this.width,600);c.clip();
     c.translate(-this.cam,0);
     c.drawImage(this.back,0,0,1200,600);
+    if(this.venue==='vault')this.dials(c,s);
     const crisp=!this.low&&!this.reduce;
     if(crisp)this.atmosphere(c,t);
     // Faint routes between matching signals run inside the deck, clear of feet.
@@ -300,6 +301,28 @@ export class Stage {
     if(edge)c.rotate(Math.sign(o.x-x)*-PI/2);
     bloom(c,0,0,20,'#ffe07a77');
     line(c,'#221121',5,-7,-3,0,4,7,-3);line(c,paper,2.6,-7,-3,0,4,7,-3);
+    c.restore();
+  }
+  dials(c,s) {
+    const ticks=this.game.state[L.LIMIT],a=s[L.T]/ticks*TAU;
+    c.save();
+    // Keep the clock hands behind the load-bearing decks. The large hand
+    // sweeps once per take, including when the cutting room runs backwards.
+    c.beginPath();c.rect(37,0,1126,173);c.rect(37,204,1126,149);c.rect(37,384,1126,149);c.clip();
+    for(const [x,y,r,angle] of [[this.game.id===5?544:643,269,254,a],[87,280,103,-a*3],[1129,280,103,a*3]]){
+      c.save();c.translate(x,y);c.scale(r/254,r/254);
+      for(let k=0;k<2;k++) {
+        c.save();c.rotate(k?angle:angle/6-1.98);
+        if(!k)c.scale(1.5,.61);
+        c.globalAlpha=k?.81:.69;
+        art(c,'M0 61L-8 31 -4 -141 -13 -171 0 -216 13 -171 4 -141 8 31Z',ink,'#e5a95d',2.6);
+        line(c,'#eac580',1.8,0,-11,0,-156);
+        diamond(c,0,-176,6.5,'#cd8a43',leaf,1.4);
+        c.restore();
+      }
+      dot(c,0,0,20,'#47303a',gold,3);dot(c,0,0,11,ink,gold,2);spark(c,0,0,9,leaf);
+      c.restore();
+    }
     c.restore();
   }
   traces(c,s) {
