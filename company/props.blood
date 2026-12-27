@@ -48,6 +48,14 @@ priv fn focus(mut s: [i32]) {
 }
 
 priv fn ring(mut s: [i32], k: u64) {
+    if s[MODE] == GUEST {
+        let beats = if s[ASSIST] == 0 { 120i32 } else { 240i32 }
+        s[LATCHES] = if s[k + 3] == 1 {
+            (s[LATCHES] & 65280) | beats
+        } else {
+            (s[LATCHES] & 255) | (beats << 8)
+        }
+    }
     s[LURE] = 338
     s[LURE_X] = s[k + 1]
     s[LURE_F] = s[k + 2]
@@ -145,7 +153,10 @@ priv fn pressure(mut s: [i32]) {
                 (kind == PLATE || s[a + 6] == bit) { active = active | bit }
         }
     }
-    if profile(s, 512) && s[SCENE] != SCENES - 1 { active = sustain(mut s, active) }
+    if s[MODE] == GUEST {
+        if delay(s, 0) > 0 { active = active | 1 }
+        if delay(s, 1) > 0 { active = active | 2 }
+    } else if profile(s, 512) && s[SCENE] != SCENES - 1 { active = sustain(mut s, active) }
     if s[POWER] != active && active != 0 && s[EVENT] == 0 { s[EVENT] = EV_PLATE }
     s[POWER] = active
     if s[SCENE] == SCENES - 1 && active == 15 && !has(s[LOOT], 1) {

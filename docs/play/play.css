@@ -85,6 +85,7 @@ body.navigating #over button:focus{outline:2px solid var(--ghost);outline-offset
 #perk .cameo:first-child{margin-left:0}
 #perk:hover{color:var(--paper);text-decoration:underline}
 #perk{padding:0;white-space:nowrap}
+#sightline:has(#perk[hidden]) #mission{flex:1;text-align:right}
 #mission{color:var(--paper);text-align:center;letter-spacing:.06em}
 #risk{color:var(--green)}
 #risk.hot{color:#ff8c76}

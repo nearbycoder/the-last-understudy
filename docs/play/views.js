@@ -22,7 +22,7 @@ function labels(mask) {
   return '<span class="medals">'+['check','diamond','stealth','moon','mask'].map((name,i)=>icon(name,mask&(1<<i)?'':'off')).join('')+'</span>';
 }
 export function menu(a) {
-  const {g,prefs:p,view,hasSave}=a,s=g.state,id=g.id;
+  const {g,prefs:p,view,hasSave,guest}=a,s=g.state,id=g.id;
   const [title,person,job,brief,hint,after]=cases[id];
   const done=s[L.TOTAL]===L.SCENES;
   const hireable=company.filter((_,i)=>g.unlock(i)<=s[L.TOTAL]&&!(s[L.CREW]&(1<<i))&&g.price(i)<=s[L.BANK]).length;
@@ -31,6 +31,14 @@ export function menu(a) {
   const sound=button('mute','',p.mute?'mute':'sound','square','aria-label="'+(p.mute?'Enable sound':'Mute sound')+'"');
   switch(view){
     case 'title':{
+      if(guest)return '<div id="title"><div class="cover"></div><div class="corner">'+sound+'</div>'+
+        '<div class="mast"><div class="topline eyebrow">'+mark+'A guest performance</div>'+
+        '<h1><small>The Ghost</small>Light</h1>'+
+        '<p class="hook">They kept one last contract under the stage. Time two bells to steal it for Rook, the voice in your ear.</p>'+
+        '<div class="title-actions">'+button('start',hasSave&&g.status!==L.CLEAR?'Continue heist':'Enter the trapdoor','play','cta','autofocus')+
+        button('guide','Rook’s note','help')+button('settings','Settings','settings')+'</div></div>'+
+        '<div class="title-foot"><a href="../">'+icon('ticket')+' The playbill</a><a href="./">'+icon('back')+' Main game</a>'+
+        '<small>Separate save · Your company is safe</small></div></div>';
       const start=hasSave?(g.status===L.CLEAR?(done?'Return to the company':'Next heist'):'Continue heist'):'Begin the heist';
       return '<div id="title"><div class="cover"></div><div class="corner">'+sound+
         button('settings','','settings','square','aria-label="Settings"')+
@@ -45,16 +53,16 @@ export function menu(a) {
         '<small>'+(hasSave?number(s[L.TOTAL])+' / 12 free':'An original game by nearbycoder')+'</small></div></div>';
     }
     case 'pause':
-      return box(head('Heist '+number(id+1)+' · Paused',title)+
+      return box(head((guest?'Guest':'Heist '+number(id+1))+' · Paused',title)+
         '<p>'+brief+'</p>'+stack(button('resume','Resume','play','cta','autofocus')+
         row(button('retry','Retry loop','retry')+button('edit','Edit takes','edit'))+
         row(button('guide','Field guide','help')+button('settings','Settings','settings'))+
-        row(fields+team))+row(button('home','Title screen','back','plain')+link(coffee,'Buy Me a Coffee','coffee'))+
+        (guest?'':row(fields+team)))+row(button('home','Title screen','back','plain')+link(coffee,'Buy Me a Coffee','coffee'))+
         small(a.storage?'Progress saved on this device.':'Storage unavailable. Keep this tab open to preserve progress.'));
     case 'loss':{
       const caught=g.status===L.CAUGHT;
       return box('<span class="stamp failure">'+(caught?'Spotted':'Time’s up')+'</span>'+
-        head('Heist '+number(id+1)+' · Take '+number(s[L.ATTEMPT]),caught?'The watch closes in.':'The clock strikes.')+
+        head((guest?'Guest':'Heist '+number(id+1))+' · Take '+number(s[L.ATTEMPT]),caught?'The watch closes in.':'The clock strikes.')+
         '<p>'+(caught?(s[s[L.DANGER]]===L.SPOT?'Wait for the beam to move toward you, then dash through it.':'Break the sightline. Try a costume, a bell or a curtain recess.'):'Record a helper or change your route. Rehearsal mode gives you more time.')+'</p>'+
         stack(button('retry','Retry loop','retry','cta','autofocus')+button('edit','Scrub back or recast','edit')+
         row(button('guide','Hint','help')+button('settings','Assistance','settings'))+
@@ -62,6 +70,17 @@ export function menu(a) {
         (p.captions&&a.score.said.has(9)?small('Rook · “Once more, from the top.”'):''));
     }
     case 'win': {
+      if(guest) {
+        const medals=s[L.BADGES+id];
+        return box(ornament()+head('Guest performance · '+clock(s[L.BEAT]+g.time),'Rook is free.')+
+          '<p class="line">'+after+'</p>'+
+          '<div class="callout"><strong>The gold scarf is yours.</strong><p>Wear it in either game. Change it in Settings.</p>'+
+          small(['Escaped',medals&2?'Garnet':'',medals&4?'Clean':'',s[L.BEST+id]?'Best '+clock(s[L.BEST+id]):''].filter(Boolean).join(' · '))+'</div>'+
+          (p.captions?small('Rook · “You’re clear.”'):'')+
+          (!(medals&2)?small('For the garnet, delay both bells long enough for a detour.'):'')+
+          stack('<a href="./" class="cta" autofocus>'+icon('play')+'Main game</a>'+row(button('again','Replay','retry')+button('settings','Settings','settings')))+
+          '<a class="plain" href="../">The playbill</a>');
+      }
       const amount=s[L.AWARD];
       const final=id===11&&s[L.MODE]===0;
       const showNext=s[L.MODE]===0&&id!==11;
@@ -100,14 +119,16 @@ export function menu(a) {
         actions('reduce',yn(p.reduce),'Reduced motion')+
         actions('low',p.low?'Economy · 30 fps':'Full · 60 fps','Performance')+
         actions('contrast',yn(p.contrast),'High contrast')+
+        (p.keepsake?actions('brocade',yn(p.brocade),'Gold scarf'):'')+
         (document.fullscreenEnabled?actions('full',document.fullscreenElement?'Exit':'Enter','Full screen'):'')+
         '</section>'+row(button('back','Done','check','cta','autofocus'))+
         small('Assistance preserves rescues, years and unlocks. Standard rules are required for records and seals.'));
     case 'guide':{
       const route=s[L.MODE]===1?hint.replace(/\bleft\b|\bright\b/g,d=>d==='left'?'right':'left'):hint;
-      const goal=hasSave?'<details'+(a.previous==='loss'?' open':'')+'><summary>Route hint · '+title+'</summary><p>'+route+'</p></details>':'';
+      const goal=hasSave||guest?'<details'+(a.previous==='loss'?' open':'')+'><summary>Route hint · '+title+'</summary><p>'+route+'</p></details>':'';
       const item=(ico,name,text)=>'<section><h3>'+icon(ico)+name+'</h3><p>'+text+'</p></section>';
-      return box(close()+head('The lookout’s notes','Field guide')+
+      return box(close()+head('The lookout’s notes',guest?'The Ghost Light':'Field guide')+
+        (guest?'<p>'+brief+' Your campaign has a separate save. A clean getaway and a garnet earn two extra seals.</p>'+goal:'')+
         '<div class="guide">'+
         item('left','Move and hide','Use A / D, the arrows or the left stick. Hold C or the left trigger to sneak. Use a curtain to hide. Walk out to leave.')+
         item('use','Steal and escape','Space, E or pad A uses a prop. W / S also take stairs and lifts. Steal the sealed paper, then use EXIT. A red garnet is worth one extra year.')+
@@ -115,7 +136,7 @@ export function menu(a) {
         item('dash','Beat the watch','Shift or pad X dashes. The light fills your exposure meter. A bell pulls a guard away. A gold costume fools lamps and guards until it wears off or you dash.')+
         item('edit','Change a take','F or the left bumper opens the editor. Choose a time to resume from, cast up to it, trim a shadow or remove one. T or pad B restarts this loop. Pause with Esc or Start.')+
         item('mask','Mouse and touch','Tap a destination or a prop on your floor. The thief walks there and uses it. Hold a direction to steer. Tap a switch to stop on it. Use the buttons for everything else.')+
-        '</div>'+goal+small('Navigate menus with arrows and Enter, Tab, or the D-pad and A. Back with Esc or B.')+
+        '</div>'+(guest?'':goal)+small('Navigate menus with arrows and Enter, Tab, or the D-pad and A. Back with Esc or B.')+
         button('back','Got it','check','cta','autofocus'),'wide');
     }
     case 'crew':{
@@ -136,7 +157,7 @@ export function menu(a) {
     case 'book':{
       const medals=['Cleared','Garnet','Clean','Night Shift','Bare Hands'];
       const selected=done?a.mode:0;
-      const choices=cases.map(([name,person],i)=>{
+      const choices=cases.slice(0,L.SCENES).map(([name,person],i)=>{
         const locked=i>s[L.TOTAL],flags=s[L.BADGES+i],best=s[L.BEST+i];
         return button('case:'+i,'<span>'+number(i+1)+' · '+(locked?'Locked':person)+(locked?icon('lock'):'')+'</span>'+
           (flags?cameo(i,'register'):'')+

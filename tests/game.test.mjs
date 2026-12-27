@@ -3,7 +3,7 @@ import {strict as assert} from 'node:assert';
 import test from 'node:test';
 import {Theatre} from '../docs/play/engine.js';
 import * as L from '../docs/play/layout.js';
-import {routes,perform} from './routes.mjs';
+import {routes,perform,guestRoute} from './routes.mjs';
 import {routeFor} from './trials.mjs';
 
 const module=new WebAssembly.Module(readFileSync(new URL('../docs/play/game.wasm',import.meta.url)));
@@ -183,4 +183,27 @@ test('assistance gives time to plan and cannot be toggled to award a perfect run
   for(let i=0;i<255;i++)g.tick(1);
   assert.equal(g.status,L.LIVE);
   assert.ok(g.x>950);
+});
+
+test('the guest performance needs two timed bells. A delayed duet permits the garnet detour',()=>{
+  const g=fresh(),s=g.state;
+  assert.ok(!g.begin(0,L.GUEST));
+  assert.ok(!g.begin(L.SCENES));
+  assert.ok(g.begin(L.SCENES,L.GUEST));
+  assert.equal(s[L.CAPACITY],2);
+  perform(g,[120,'use','record',428,'use',750,'w140'],{partial:true});
+  assert.equal(s[L.POWER],0);
+  assert.equal(s[L.LATCHES],0);
+  const h=fresh();
+  assert.ok(h.restore(g.snapshot()));
+  assert.equal(h.id,L.SCENES);
+  for(const garnet of [false,true]){
+    assert.ok(g.begin(L.SCENES,L.GUEST));
+    let duration=0;
+    perform(g,guestRoute(garnet),{after:()=>{if(g.count===2&&s[L.POWER]===3)duration++}});
+    assert.equal(duration,120);
+    assert.equal(s[L.TOTAL],0);assert.equal(s[L.BANK],0);
+    assert.equal(s[L.BADGES+L.SCENES],garnet?7:5);
+    assert.equal(s[L.BADGES],0);
+  }
 });

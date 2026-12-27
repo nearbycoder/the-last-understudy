@@ -129,7 +129,7 @@ export class Score {
   scene(id,reset=true) {
     if(reset)this.said.clear();
     this.track(id>=6?'midnight':'gilt');
-    this.cue([2,1,7,5,6,2,7,8,4,6,5,11][id]);
+    this.cue([2,1,7,5,6,2,7,8,4,6,5,11,4][id]);
   }
   sound(event,g) {
     const s=g.state;

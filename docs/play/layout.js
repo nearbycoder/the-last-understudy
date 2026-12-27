@@ -3,6 +3,7 @@ export const HZ = 60;
 export const LEFT = 52;
 export const RIGHT = 1148;
 export const SCENES = 12;
+export const GUEST = 3;
 export const MAX_TICKS = 2160;
 export const WORDS = 187000;
 export const T = 0;

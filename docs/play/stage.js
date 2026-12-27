@@ -87,7 +87,7 @@ function guard(c,stage,game,s,o,t,quality) {
     for(const j of [0,1])arc(c,x+dir*6,y-80,14+j*7,-1.9,-.65,'#ffefbebb',1.4);
   }
 }
-function actor(c,game,s,ghost,t,staticTime,alpha=1,trail=false) {
+function actor(c,game,s,ghost,t,staticTime,alpha=1,trail=false,brocade=false) {
   const shade=ghost>=0;
   const m=shade?game.ghost(ghost,s[L.T]):s;
   const {x,y,stair}=position(game,m,shade);
@@ -97,7 +97,13 @@ function actor(c,game,s,ghost,t,staticTime,alpha=1,trail=false) {
   const bow=m[shade?6:L.BOW]?1:0, hide=m[shade?8:L.HIDE]>0;
   const mask=m[shade?9:L.MASK]>0;
   const safe=!shade && s[L.GRACE]>12;
-  const act=shade?0:sin(PI*s[L.ACT]/22);
+  let act=shade?0:sin(PI*s[L.ACT]/22);
+  if(shade&&!trail) {
+    const end=game.state[L.LENGTHS+ghost];
+    for(let i=Math.max(0,s[L.T]-end);i<=Math.min(20,s[L.T]);i++){
+      if(game.ghost(ghost,s[L.T]-i)[7]){act=sin(PI*(21-i)/22);break}
+    }
+  }
   const stance=shade?0:s[L.QUIET];
   const phase=stair?(s[L.T]%20)/20:(x*face/(stance?50:83));
   if(!trail){
@@ -105,7 +111,7 @@ function actor(c,game,s,ghost,t,staticTime,alpha=1,trail=false) {
     bloom(c,x,y-39,58,shade?'#76e1fe60':safe?'#c7eafa6b':'#ffe39d38');
   }
   thief(c,x,y-2,{t:staticTime?0:t,phase,face,speed,echo:shade,duck:stance,stair,mask,
-    hiding:hide,dash:dash?1:0,bow,act,still:staticTime,alpha:alpha*(shade?.85:1),scale:1.07});
+    hiding:hide,dash:dash?1:0,bow,act,still:staticTime,alpha:alpha*(shade?.85:1),scale:1.07,brocade});
   if(trail)return;
   if(shade){
     c.save();c.globalAlpha=.9;
@@ -264,8 +270,8 @@ export class Stage {
         actor(c,g,g.moment(s[L.T]-5),i,t,true,.23,true);
       actor(c,g,s,i,t,frozen);
     }
-    if(s[L.DASH]>0&&!frozen)for(let i=3;i>0;i--)if(s[L.T]>i*2)actor(c,g,g.moment(s[L.T]-i*2),-1,t,true,.3/i,true);
-    actor(c,g,s,-1,t,frozen);
+    if(s[L.DASH]>0&&!frozen)for(let i=3;i>0;i--)if(s[L.T]>i*2)actor(c,g,g.moment(s[L.T]-i*2),-1,t,true,.3/i,true,this.brocade);
+    actor(c,g,s,-1,t,frozen,1,false,this.brocade);
     if(!preview)this.particles(c,now);
     if(focus&&!preview)this.point(c,g.object(focus),t);
     if(s[L.HEAT] && !preview){
@@ -340,6 +346,21 @@ export class Stage {
       const {event,x,y}=ev,n=event===L.EV_RELEASE?92:17;
       const color=[L.EV_CAUGHT,L.EV_GEM].includes(event)?red:event===L.EV_PLATE?ice:leaf;
       c.save();c.globalAlpha=1-t;
+      if(event===L.EV_RELEASE){
+        const marks=this.game.objects.filter(o=>o.kind===L.MARK);
+        c.globalCompositeOperation='lighter';
+        for(const o of marks){
+          const px=o.x,py=foot(o.f,this.game.levels);
+          bloom(c,px,py-56,130,links[o.a]+'4c');
+          const strip=grad(c,px,py-180,px,py,leaf+'05',leaf+'80');
+          poly(c,[px-14,py-170,px+14,py-170,px+47,py,px-47,py],strip);
+          oval(c,px,py-2,40+108*t,5+15*t,null,links[o.a],2);
+          for(let i=0;i<18;i++){
+            const j=i*2.391;
+            spark(c,px+sin(j)*97*t,py-44-(120+67*cos(j))*t+78*t*t,1+i%5,links[o.a]);
+          }
+        }
+      }
       if(event===L.EV_PLATE||event===L.EV_BELL) {
         oval(c,x,y-5,26+t*120,4+t*10,null,color,1.7);
       } else for(let i=0;i<n;i++){

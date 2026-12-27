@@ -7,6 +7,8 @@ const HZ: i32 = 60
 const LEFT: i32 = 52
 const RIGHT: i32 = 1148
 const SCENES: i32 = 12
+// The playbill's guest performance has its own arena and scorecard.
+const GUEST: i32 = 3
 const MAX_TICKS: i32 = 2160
 const WORDS: u64 = 187000
 

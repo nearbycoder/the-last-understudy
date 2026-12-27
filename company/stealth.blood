@@ -197,7 +197,7 @@ test "the beam turns at its two painted limits" {
 
 test "two storeys must connect with functional stairs or a lift" {
     let s: [i32; 384] = [0; 384]
-    for id in 0..12 {
+    for id in 0..13 {
         s[SCENE] = id.to_i32()
         paint(mut s)
         let exits: i32 = 0

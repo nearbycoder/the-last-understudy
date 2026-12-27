@@ -87,7 +87,7 @@ function item(c,o,s,t,near) {
   }
   token(c,o.kind,t);
   if(ruby||good)spark(c,14,-17,5.4+2.5*sin(t*6));
-  if(o.kind===L.BELL && s[L.LURE]>0 && s[L.LURE_X]===o.x){
+  if(o.kind===L.BELL && (o.a?!!(s[L.POWER]&o.a):s[L.LURE]>0&&s[L.LURE_X]===o.x)){
     for(let side of [-1,1]){
       c.save();c.scale(side,1);
       for(let j=0;j<3;j++)arc(c,6,0,18+j*7,-.83,.44,leaf,1.6);
@@ -95,6 +95,11 @@ function item(c,o,s,t,near) {
     }
   }
   c.restore();
+  if(o.kind===L.BELL&&o.a){
+    stamp(c,o.a,s[L.POWER],-105);
+    const delay=(s[L.LATCHES]>>(o.a===1?0:8))&255;
+    if(delay>0)arc(c,0,-105,19,-PI/2,-PI/2+TAU*Math.min(1,delay/120),links[o.a],2.5);
+  }
 }
 function stamp(c,bits,current,y,open=false) {
   const marks=powers(bits);

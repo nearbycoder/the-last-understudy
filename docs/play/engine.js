@@ -2,6 +2,7 @@ import * as L from './layout.js';
 
 export const SAVE = 'nearbycoder.the-last-understudy.production.v1';
 export const PREFS = SAVE + '.settings';
+export const GUEST_SAVE = SAVE + '.ghostlight';
 
 // Storage is optional. Each entry contains just the portion of each reel in
 // use. Previous attempts and capacity beyond the playhead never leave memory.
@@ -105,7 +106,8 @@ export class Theatre {
       if (checksum(s)!==check[0] || s.length<L.HISTORY || s.length>L.GHOST ||
           s[L.COUNT]!==reels.length || s[L.T]<0 || s[L.T]>L.MAX_TICKS ||
           s.length!==L.HISTORY+(s[L.T]+1)*L.FRAME ||
-          s[L.TOTAL]<0 || s[L.TOTAL]>L.SCENES || s[L.SCENE]<0 || s[L.SCENE]>=L.SCENES ||
+          s[L.TOTAL]<0 || s[L.TOTAL]>L.SCENES || s[L.SCENE]<0 || s[L.SCENE]>L.SCENES ||
+          (s[L.SCENE]===L.SCENES)!==(s[L.MODE]===L.GUEST) ||
           s[L.NOBJ]<1 || s[L.NOBJ]>36 || s[L.CAPACITY]<reels.length || s[L.CAPACITY]>3 ||
           s[L.STATUS]<0 || s[L.STATUS]>3 || s[L.LIMIT]>L.MAX_TICKS || s[L.LIMIT]<=0) return false;
       if (!reels.every((r,i)=>r.length===(s[L.LENGTHS+i]+1)*L.STRIDE &&

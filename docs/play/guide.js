@@ -26,11 +26,27 @@ export function directions(g,s,device) {
     say('Keep this bow. Press '+rec+' to leave a shadow here.',0,'Cast');
   if(s[L.HOLD]&&g.id!==11&&!taken&&n<g.state[L.CAPACITY])return say('Switch '+signal(s[L.HOLD])+' is down. Press '+rec+' to leave a shadow here.',0,'Cast');
   if(s[L.DANGER]&&!s[L.ASSIST])return say('Exposed! Dash through with '+dash+' or get into cover.',0,out[0]);
+  if(g.id===L.SCENES&&!taken){
+    if(s[L.FLOOR]===0&&(!o||o.kind===L.BELL)){
+      if(o?.kind===L.BELL)return s[L.POWER]&o.a?
+        say('Bell '+signal(o.a)+' is ringing. Record with '+rec+'.',0,'Ring'):
+        say('Ring bell '+signal(o.a)+' with '+use+', then record.',0,'Ring');
+      if(n>=2)return say('Climb now. Cross the gate when the bells overlap.',find(L.STAIRS));
+      const bells=g.objects.filter(v=>v.kind===L.BELL);
+      const first=n?g.ghost(0,g.state[L.LENGTHS])[0]/60:1200;
+      return say(n?'Mirror the first run. Ring the other bell and record.':'Run to a bell. Ring it and record a take.',bells[first<600?1:0].k);
+    }
+    if(o?.kind===L.GATE)return say('The gate opens while both bells ring. Time your shadows together.',0,'Locked');
+    if(!o&&s[L.FLOOR]===1)return s[L.X]/60<780?
+      say(s[L.POWER]===3?'Through the open gate!':'Be ready at the gate when the bells overlap.'):
+      say('Wear the mask and take the lift.',find(s[L.MASK]?L.LIFT:L.COSTUME));
+    if(!o&&s[L.FLOOR]===2)return say('Walk left through the light in costume. Take Rook’s contract.',find(L.CONTRACT));
+  }
   if(o) {
     const name=out[0];
     switch(o.kind){
       case L.CONTRACT:return say('Press '+use+' to steal the sealed contract.',0,name);
-      case L.RUBY:return say('Optional garnet · '+use+' to pocket it for an extra year.',0,name);
+      case L.RUBY:return say('Optional garnet · '+use+' to pocket it for '+(g.id===L.SCENES?'a seal.':'an extra year.'),0,name);
       case L.KEY:return say('Take the vault key with '+use+'.',0,name);
       case L.COSTUME:return say('Press '+use+' for a disguise. Dashing tears it off.',0,name);
       case L.COVER:return say('Press '+use+' to hide behind the curtain.',0,name);

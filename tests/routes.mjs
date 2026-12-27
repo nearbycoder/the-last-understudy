@@ -16,6 +16,13 @@ export const routes = [
   [141,'use','record',340,'use',225,'use','record',718,'use',1070,'use','record',340,'use','w60',696,'dash',1096,'use',628,'use',128,'use']
 ];
 
+export function guestRoute(garnet=false) {
+  const hold=garnet?['w210']:[];
+  const sideTrip=garnet?[148,'use']:[];
+  return [...hold,120,'use','record',...hold,1080,'use','record',428,'use',...sideTrip,
+    904,'use',1096,'use',302,'use',102,'use'];
+}
+
 export function perform(g, route=routes[g.id], options={}) {
   const s=g.state;
   const flip=s[L.MODE]===1;

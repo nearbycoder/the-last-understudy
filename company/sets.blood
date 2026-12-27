@@ -230,7 +230,7 @@ priv fn paint(mut s: [i32]) {
             prop(mut s, CONTRACT, 303, 2)
             prop(mut s, EXIT, 100, 2)
         },
-        _ => {
+        11 => {
             // Four bodies break the house's last clause. Escape after the bow.
             s[START] = 531
             channel(mut s, MARK, 141, 0, 1)
@@ -247,6 +247,24 @@ priv fn paint(mut s: [i32]) {
             channel(mut s, MARK, 628, 2, 8)
             channel(mut s, GATE, 450, 2, 15)
             prop(mut s, EXIT, 128, 2)
+        },
+        _ => {
+            // The Ghost Light. Each bell stays lit for two seconds. Wait at
+            // the upstairs gate while both recordings run to their bells.
+            s[START] = 600
+            channel(mut s, BELL, 120, 0, 1)
+            channel(mut s, BELL, 1080, 0, 2)
+            stairs(mut s, 428, 0, 593)
+            prop(mut s, RUBY, 148, 1)
+            channel(mut s, GATE, 780, 1, 3)
+            prop(mut s, COSTUME, 904, 1)
+            lift(mut s, 1096, 1, 2, 0)
+            prop(mut s, COVER, 940, 2)
+            light(mut s, 2, 769, 83, 268, 0)
+            watch(mut s, 2, 473, 356, 696, 97)
+            channel(mut s, GRILLE, 564, 2, 1)
+            prop(mut s, CONTRACT, 302, 2)
+            prop(mut s, EXIT, 102, 2)
         },
     }
     // The midnight challenge plays an actual mirrored heist.

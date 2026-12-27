@@ -3,7 +3,7 @@ import * as L from './layout.js';
 
 // Three depths of scenery. The architecture and mezzanines are painted once
 // per set; rain, trim curtains, flying dust and machinery live on top.
-export const venues = ['opera','gallery','ball','winter','loft','vault','ball','roof','vault','loft','roof','opera'];
+export const venues = ['opera','gallery','ball','winter','loft','vault','ball','roof','vault','loft','roof','opera','pit'];
 const tones={
   opera:['#21131c','#714131','#f1a85b','#992134','#431225'],
   gallery:['#171622','#483443','#d69a70','#832032','#351123'],
@@ -11,7 +11,8 @@ const tones={
   winter:['#131928','#2a435e','#96e5e8','#406473','#1b283e'],
   loft:['#231823','#6a3933','#e79452','#9b2a2f','#40121a'],
   vault:['#1c1420','#744130','#ffbe58','#6c2027','#361322'],
-  roof:['#131528','#38425b','#8fbac7','#762337','#301529']
+  roof:['#131528','#38425b','#8fbac7','#762337','#301529'],
+  pit:['#141021','#4f2c59','#dabde5','#5b2456','#2b112e']
 };
 const brass='#b77b43', glint='#f0c47e', soot='#1a1219';
 function bracket(c,x,y,side=1) {
@@ -238,6 +239,27 @@ function stair(c,o,y,end) {
   line(c,'#170f1b',4,13,5,run+28,-rise);
   c.restore();
 }
+function organ(c,x,y,height) {
+  c.save();c.translate(x,y);
+  const bronze=grad(c,-7,0,7,0,'#1a101a','#6c423b','#f7c87d','#8e5143','#271727');
+  for(let i=-6;i<=6;i++){
+    c.save();c.translate(i*15,0);
+    const h=height*(1-Math.abs(i)*.069);
+    rect(c,-6.5,-h,13,h,bronze);
+    oval(c,0,-h,6.5,2,'#1f101a',brass,.9);
+    rect(c,-5,-h*.47,10,9,soot);
+    line(c,glint,1,-5,-h*.47,5,-h*.47);
+    rect(c,-7,-h+8,14,2,'#9b6a49');
+    rect(c,-6,-h+13,12,1,'#ffe2af');
+    c.restore();
+  }
+  for(const d of [-1,1]){
+    c.save();c.scale(d,1);
+    art(c,'M0 0Q74 -28 96 -79L109 -91 106 0Z','#2b112c',brass,2);
+    fan(c,76,-8,29,'#5c294b',brass,5);c.restore();
+  }
+  line(c,brass,4,-118,-8,118,-8);c.restore();
+}
 export function backdrop(game,scale=1.5) {
   const c=surface(1200,600,scale);
   const id=game.id,v=venues[id],p=tones[v],random=rng(913+id*313);
@@ -296,6 +318,21 @@ export function backdrop(game,scale=1.5) {
     }
     if(v==='ball'||v==='gallery'){
       for(const x of [300,900])chandelier(c,x,big?92:53,.68);
+    }
+    if(v==='pit'){
+      for(const f of [0,1,2]){
+        const y=foot(f,levels);
+        for(let j=0;j<4;j++){
+          const x=150+j*300;
+          if((j+f)%2===0)organ(c,x,y,135);
+          else {
+            bloom(c,x,y-68,116,'#aa6fb086');
+            for(let i=-4;i<=4;i++)line(c,'#6f486c',1,x-95,y-70+7*i,x+95,y-70+7*i);
+            fan(c,x,y-4,103,'#63326552','#a66f5e',10);
+            chandelier(c,x,y-125,.56);
+          }
+        }
+      }
     }
   }
   if(v==='loft') {

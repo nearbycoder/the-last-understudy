@@ -40,7 +40,7 @@ function step(phase,run,stride,stair,slow) {
   const x=t<.44?mix(.92,-1,t/.44):-1+1.92*(.5-.5*cos(PI*(t-.44)/.56));
   return [run*stride*x,-4-run*lift*(slow?6:12)-stair*lift*4,run*lift*(t<.71?.82:-.25)];
 }
-function pennant(c,t,run,high,streak,bright,shade) {
+function pennant(c,t,run,high,streak,bright,shade,brocade) {
   const n=12;
   const len=31+run*26+streak*22;
   for(let j=1;j>=0;j--) {
@@ -54,7 +54,27 @@ function pennant(c,t,run,high,streak,bright,shade) {
     }
     poly(c,outer.concat(inner),j?shade:bright);
     if(!j)line(c,'#ffe0ac99',.72,...outer);
+    if(brocade&&!j)for(const i of [6,9])spark(c,outer[i*2],outer[i*2+1]+2,2.65,'#fff2c3');
   }
+}
+
+// The borrowed opera mantle hangs from the shoulders. The weighted hem
+// follows each stride with less lift than the light scarf above it.
+function mantle(c,t,run,lean,echo) {
+  const outer=[],inner=[];
+  for(let i=0;i<=12;i++){
+    const q=i/12,r=q*q;
+    const wind=run*(q*26+12*r)+sin(t*5.6-4*q)*4*r;
+    const x=-6-lean*15*q-wind;
+    const y=q*(51-15*run)+Math.cos(t*6+q*3)*2*r;
+    outer.push(x-8*q,y);inner.unshift(x+9*q+4,y+3*cos(3*q));
+  }
+  const dark=echo?'#184362':'#72152b';
+  const edge=echo?'#a9e7ff':'#ffe198';
+  poly(c,outer.concat(inner),grad(c,-10,0,-20,46,echo?'#59abc5':'#ce6a2a',dark),edge,1);
+  line(c,edge,.8,outer[2]+1,outer[3],...outer.slice(4).map((v,i)=>v+(i%2===0?2.5:0)));
+  line(c,edge,1.85,...outer.slice(-2),...inner.slice(0,2));
+  spark(c,inner[2]-6,inner[3]-5,3.2,edge);
 }
 function face(c,echo,mask,bow,t) {
   const dark=echo?'#215571':'#120d15';
@@ -75,7 +95,7 @@ function face(c,echo,mask,bow,t) {
 }
 export function thief(c,x,y,pose={}) {
   const {t=0,phase=0,face:dir=1,speed=0,echo=false,bow=0,duck=0,dash=0,act=0,
-    stair=0,hiding=0,mask=0,alpha=1,scale=1,still=false}=pose;
+    stair=0,hiding=0,mask=0,alpha=1,scale=1,still=false,brocade=false}=pose;
   const run=clamp(abs(speed)/174+stair),slow=!!duck;
   const drift=still?0:sin(t*3.15)*1.05;
   const beat=run*(.5+.5*cos(phase*TAU*2));
@@ -84,7 +104,8 @@ export function thief(c,x,y,pose={}) {
   c.lineCap='round';c.lineJoin='round';
   const coat=echo?'#376f90':'#16131c',night=echo?'#174466':'#0d0c14';
   const edge=echo?'#bff6ff':'#f0b975',shadow=echo?'#78d0ed':'#6d5650';
-  const scarlet=mask?'#f6aa37':echo?'#7bcfee':'#b21330', garnet=mask?'#ae5627':echo?'#368fbd':'#660e28';
+  const scarlet=echo?'#7bcfee':brocade?'#ffdb60':mask?'#f6aa37':'#b21330';
+  const garnet=echo?'#368fbd':brocade?'#df862d':mask?'#ae5627':'#660e28';
   const hipY=-42+beat*3.8+run*4+duck*9+bow*3+dash*9+hiding*6;
   const hipX=-2+dash*3-bow*6;
   const lean=.065+.26*run+duck*.27+bow*1.09+dash*.32+.11*act;
@@ -93,6 +114,9 @@ export function thief(c,x,y,pose={}) {
   const stride=slow?12:19;
   const [fx,fy,fa]=step(phase,run,stride,stair,slow);
   const [bx,by,ba]=step(phase+.5,run,stride,stair,slow);
+  if(mask){
+    c.save();c.translate(shX-1,shY-2);mantle(c,t,run,lean,echo);c.restore();
+  }
   leg(c,hipX-1,hipY,bx-7*(1-run)-dash*13,by-dash*8,ba,night,shadow,true);
   arm(c,shX-1,shY,shX+9-11*run+reach*16+act*15-bow*24,shY+20-run*10,night,night,shadow);
   leg(c,hipX+1,hipY,fx+7*(1-run)+dash*9,fy,fa,coat,edge,false);
@@ -103,9 +127,13 @@ export function thief(c,x,y,pose={}) {
   art(c,'M-9 -1 L8 -4 L8 -1 L-8 2Z',echo?'#6ca9bf':'#5c392c');
   line(c,edge,1.1,4,-1,6,-2,6,-4,3,-3,3,-1);
   line(c,shadow,1.2,-6,-25,6,-9);
+  if(mask){
+    art(c,'M-9 -22 L-4 -27 L8 -23 L5 -7 L1 -18 L-3 -19 L-6 -10Z',echo?'#3386a2':'#b94423',edge,1);
+    line(c,edge,1,7,-19,2,-14,-5,-19);dot(c,1,-13,1.3,edge);
+  }
   c.restore();
   c.save();c.translate(shX,shY-3);
-  pennant(c,t,run,4*bow,dash,scarlet,garnet);
+  pennant(c,t,run,4*bow,dash,scarlet,garnet,brocade&&!echo);
   c.rotate(lean*.42);
   poly(c,[-5,-8,3,-10,5,1,-4,2],night);
   c.save();c.translate(3+bow*5,-9+bow*3);face(c,echo,mask,bow,t);c.restore();

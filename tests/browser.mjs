@@ -48,7 +48,7 @@ export async function lab() {
       };
     });
     await p.goto(origin+base+route);
-    if(route==='play/')await p.waitForSelector('[data-screen="title"]',{state:'attached'});
+    if(route.startsWith('play/'))await p.waitForSelector('[data-screen="title"]',{state:'attached'});
     await p.evaluate(()=>document.fonts.ready);
     return p;
   };

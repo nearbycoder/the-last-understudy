@@ -1,5 +1,5 @@
 import * as L from './layout.js';
-import {loadGame,SAVE,PREFS} from './engine.js';
+import {loadGame,SAVE,GUEST_SAVE,PREFS} from './engine.js';
 import {Stage} from './stage.js';
 import {cues,Score} from './sound.js';
 import {Controls,pads} from './input.js';
@@ -14,7 +14,7 @@ const set=(id,txt)=>{if($(id).textContent!==txt)$(id).textContent=txt};
 const html=(id,txt)=>{if($(id).dataset.content!==txt){$(id).innerHTML=txt;$(id).dataset.content=txt}};
 const clamp=(value,n=100)=>Math.max(0,Math.min(n,Math.round(value||0)));
 const defaultPrefs=()=>({volume:80,music:72,effects:85,voice:true,mute:false,captions:true,
-  reduce:matchMedia('(prefers-reduced-motion:reduce)').matches,low:false,contrast:false,assist:0});
+  reduce:matchMedia('(prefers-reduced-motion:reduce)').matches,low:false,contrast:false,assist:0,keepsake:false,brocade:false});
 const keySpec=[
   ['left','Left','A','left'],['right','Right','D','right'],['quiet','Sneak','C','stealth'],
   ['dash','Dash','Shift','dash'],['use','Use','Space','use'],['record','Record','R','record'],
@@ -24,6 +24,9 @@ const keySpec=[
 class Production {
   constructor(g) {
     this.g=g;
+    this.guest=new URLSearchParams(location.search).get('house')==='ghost-light';
+    this.saveKey=this.guest?GUEST_SAVE:SAVE;
+    if(this.guest)document.title='The Ghost Light · A guest performance';
     this.view='loading';
     this.paths=[];this.mode=0;this.hasSave=false;this.storage=true;
     this.prefs=defaultPrefs();
@@ -47,18 +50,18 @@ class Production {
       for(const [k,v] of Object.entries(this.prefs)){
         if(typeof stored[k]===typeof v)this.prefs[k]=typeof v==='number'?clamp(stored[k],k==='assist'?2:100):stored[k];
       }
-      const raw=localStorage.getItem(SAVE);
-      if(raw)this.hasSave=this.g.restore(raw);
+      const raw=localStorage.getItem(this.saveKey);
+      if(raw)this.hasSave=this.g.restore(raw)&&(this.g.id===L.SCENES)===this.guest;
       if(raw&&!this.hasSave)this.message('Unreadable save. A new casebook is ready.');
     } catch { this.storage=false }
-    if(!this.hasSave)this.g.begin(0,0,this.prefs.assist);
+    if(!this.hasSave)this.g.begin(this.guest?L.SCENES:0,this.guest?L.GUEST:0,this.prefs.assist);
     else this.mode=this.g.state[L.MODE];
   }
   save() {
     if(!this.storage)return;
     try {
       localStorage.setItem(PREFS,JSON.stringify(this.prefs));
-      if(this.hasSave)localStorage.setItem(SAVE,this.g.snapshot());
+      if(this.hasSave)localStorage.setItem(this.saveKey,this.g.snapshot());
       this.lastSave=performance.now();
     } catch {
       this.storage=false;
@@ -88,6 +91,8 @@ class Production {
     document.body.classList.toggle('high',this.prefs.contrast);
     document.body.classList.toggle('reduce',this.prefs.reduce);
     this.stage.reduce=this.prefs.reduce;
+    this.stage.brocade=this.prefs.keepsake&&this.prefs.brocade;
+    $('perk').hidden=this.guest;
     const btn=document.querySelector('.satchel [data-command="mute"]');
     btn.innerHTML=icon(this.prefs.mute?'mute':'sound');
     btn.setAttribute('aria-label',this.prefs.mute?'Enable sound':'Mute sound');
@@ -146,6 +151,9 @@ class Production {
     }
     if(view==='ending'){
       this.paths=[];this.score.track('curtaincall');this.score.cue(12,false);
+    }
+    if(view==='win'&&this.guest&&!this.prefs.keepsake){
+      this.prefs.keepsake=true;this.prefs.brocade=true;this.appearance();
     }
     this.save();
     this.refresh();
@@ -237,6 +245,7 @@ class Production {
     }
     if(cmd==='start'){
       this.score.unlock();
+      if(this.guest){this.start(L.SCENES,L.GUEST,this.hasSave&&g.status!==L.CLEAR);return}
       if(!this.hasSave)this.start(0);
       else if(g.status===L.CLEAR&&s[L.TOTAL]===L.SCENES)this.open('book');
       else if(g.status===L.CLEAR&&s[L.MODE]===0)this.start(Math.min(11,g.id+1));
@@ -292,7 +301,7 @@ class Production {
       (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())
         .catch(()=>this.message('Full screen unavailable.'));return;
     }
-    if(cmd==='assist'||['low','captions','voice','reduce','contrast'].includes(cmd)) {
+    if(cmd==='assist'||['low','captions','voice','reduce','contrast','brocade'].includes(cmd)) {
       if(cmd==='assist'){
         p.assist=(p.assist+1)%3;
         if(g.status===L.LIVE)g.call('assist',p.assist);
@@ -317,7 +326,7 @@ class Production {
   hud(s) {
     const g=this.g,meta=g.state,edit=this.view==='edit';
     this.controlsBar();
-    set('case-no',modes[meta[L.MODE]]+' · '+number(g.id+1)+' / 12');
+    set('case-no',this.guest?'Guest performance':modes[meta[L.MODE]]+' · '+number(g.id+1)+' / 12');
     set('case-title',cases[g.id][0]);
     const total=meta[L.LIMIT],t=s[L.T];
     set('time',secs(total-t));
@@ -342,7 +351,7 @@ class Production {
     set('risk',status);
     $('risk').classList.toggle('hot',s[L.HEAT]>0);
     const taken=s[L.LOOT]&1;
-    set('mission',taken?'Escape through EXIT':g.id===11?'Four simultaneous bows':'Steal the contract');
+    set('mission',taken?'Escape through EXIT':g.id===11?'Four simultaneous bows':this.guest?'Free Rook':'Steal the contract');
     html('inventory',icon('page',taken?'':'inactive')+icon('diamond',s[L.LOOT]&2?'':'inactive')+
       (s[L.LOOT]&4?icon('lock'):'')+(s[L.MASK]?icon('mask'):''));
     const [verb,note,point]=directions(g,s,this.controls.device);
@@ -383,12 +392,13 @@ class Production {
     if(event===L.EV_STONE)this.toast('A shadow passed the garnet',1850,8);
     if(event===L.EV_BELL) {
       const dark=s[L.DUTY]&128&&g.objects.some(o=>o.kind===L.SPOT);
-      this.toast(dark?'Watch distracted · lights out':'Watch distracted',1850,dark?7:s[L.T]===72&&s[L.USE]===0?4:-1);
+      if(this.guest)this.toast(s[L.POWER]===3?'Both bells · gate open!':'Bell '+(s[L.POWER]===1?'I':'II')+' ringing',1400);
+      else this.toast(dark?'Watch distracted · lights out':'Watch distracted',1850,dark?7:s[L.T]===72&&s[L.USE]===0?4:-1);
     }
     if(event===L.EV_MASK)this.toast('Costume on · a dash will tear it');
     if(event===L.EV_TURN)this.toast('Scenery turned');
     if(event===L.EV_DASH&&oldMask)this.toast('Disguise torn');
-    if(oldLure===1)this.toast('The watch is back on patrol.');
+    if(oldLure===1&&!this.guest)this.toast('The watch is back on patrol.');
     if(g.status!==L.LIVE) {
       this.hud(s);this.draw();
       this.show(g.status===L.CLEAR?'win':'loss');

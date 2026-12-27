@@ -1,9 +1,9 @@
 import {readFileSync} from 'node:fs';
 import {strict as assert} from 'node:assert';
-import {Theatre} from '../docs/play/engine.js';
+import {Theatre,SAVE,GUEST_SAVE} from '../docs/play/engine.js';
 import * as L from '../docs/play/layout.js';
-import {perform} from './routes.mjs';
-import {lab,state,f,cmd,shot,press,pad} from './browser.mjs';
+import {perform,guestRoute} from './routes.mjs';
+import {lab,state,f,cmd,shot,press,pad,base} from './browser.mjs';
 const env=await lab();
 
 const scene=async(p,expect)=>{
@@ -136,6 +136,42 @@ async function reload() {
   assert.equal((await scene(temp,'live')).n,1);
   await temp.context().close();console.log('Storage denial tolerated.');
 }
+async function guest() {
+  const p=await env.page({w:1280,h:820});
+  await press(p,'Enter');await press(p,'ArrowRight',52);await press(p,'r');
+  await press(p,'Escape');
+  const saved=key=>p.evaluate(key=>localStorage.getItem(key),key);
+  const before=await saved(SAVE);assert.ok(before);
+  const visit=async(path)=>{
+    await p.goto(env.origin+base+'play/'+path);
+    await p.waitForSelector('[data-screen="title"]',{state:'attached'});
+  };
+  await visit('?house=ghost-light');
+  await shot(p,'guest-title');await press(p,'Enter');await f(p,33);
+  assert.equal((await state(p)).id,L.SCENES);
+  const reference=new Theatre(new WebAssembly.Module(readFileSync('docs/play/game.wasm')));
+  reference.begin(L.SCENES,L.GUEST);
+  const inputs=perform(reference,guestRoute());
+  let records=0;
+  for(let i=0;i<inputs.length;){
+    const [d,k]=inputs[i++];
+    if(d==='record'){await press(p,'r');records++;continue}
+    if(k){await press(p,'Space');continue}
+    let n=1;while(i<inputs.length&&inputs[i][0]===d&&!inputs[i][1]){n++;i++}
+    if(d)await press(p,d<0?'ArrowLeft':'ArrowRight',n);else await f(p,n);
+    if(records===2&&(await state(p)).switches===3)await shot(p,'duet');
+  }
+  await scene(p,'win');await shot(p,'guest-win');
+  assert.ok(await saved(GUEST_SAVE));
+  assert.equal(await saved(SAVE),before);
+  await visit('');
+  await cmd(p,'settings');
+  assert.match(await p.locator('[data-command=brocade]').textContent(),/On/);
+  await cmd(p,'back');await cmd(p,'start');await f(p,40);
+  const main=await scene(p,'live');assert.equal(main.n,1);assert.equal(main.id,0);
+  await shot(p,'scarf');await p.context().close();
+  console.log('Separate guest heist and wardrobe reward passed. Story take intact.');
+}
 async function keyboard() {
   const p=await env.page({w:1280,h:800});
   const reference=new Theatre(new WebAssembly.Module(readFileSync('docs/play/game.wasm')));
@@ -184,7 +220,7 @@ async function keyboard() {
 }
 
 try{
- const cases={mouse:()=>pointer(false),touch:()=>pointer(true),gamepad,reload,keyboard};
+ const cases={mouse:()=>pointer(false),touch:()=>pointer(true),gamepad,reload,keyboard,guest};
  for(const test of process.argv.length>2?process.argv.slice(2):Object.keys(cases))await cases[test]();
  assert.deepEqual(env.errors,[]);
 }finally{await env.close()}

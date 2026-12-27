@@ -48,7 +48,11 @@ export const cases=[
   ['The Last Bow','Vesper','the understudy',
     'Bow on a mark before you record it. Four bows at once break the final clause.',
     'Bow and record on I, then II up the stairs on the left. Take the costume to III on the right and do the same. Climb again. Wait for all three bows, dash and ride the lift. Bow on IV. Escape left.',
-    'The last signature is yours. The watch in your pocket strikes once, then keeps going.']
+    'The last signature is yours. The watch in your pocket strikes once, then keeps going.'],
+  ['The Ghost Light','Rook','the lookout',
+    'Two bells keep a gate open for two seconds. Record a shadow at each bell. Be upstairs when they ring.',
+    'Run left, ring I and record. Run right, ring II and record. Climb immediately, run right through the gate, wear the mask and take the lift. Find Rook’s contract on the left. For the garnet, wait three seconds at the start of both bell takes and make a detour upstairs.',
+    'Rook lifts a trapdoor in the street. A knock from below, a hand at the curb. No voice in your ear. Just a friend.']
 ];
 
 export const company=[
@@ -66,7 +70,7 @@ export const company=[
 ];
 export const years=n=>n+' year'+(n===1?'':'s');
 
-export const modes=['Story','Night Shift','Bare Hands'];
+export const modes=['Story','Night Shift','Bare Hands','Guest'];
 export const conditions=[
   'Recover contracts and spend liberated years on your company.',
   'Mirrored rooms, faster patrols and four fewer seconds on the watch.',
