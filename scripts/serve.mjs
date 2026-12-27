@@ -8,7 +8,8 @@ const root = fileURLToPath(new URL('../docs',import.meta.url));
 const prefix='/the-last-understudy';
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css',
  '.wasm':'application/wasm','.mp4':'video/mp4','.mp3':'audio/mpeg','.vtt':'text/vtt; charset=utf-8',
- '.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.txt':'text/plain'};
+ '.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.txt':'text/plain',
+ '.webmanifest':'application/manifest+json'};
 export function serve(port=0) {
  const app=http.createServer(async(req,res)=>{
   try {
