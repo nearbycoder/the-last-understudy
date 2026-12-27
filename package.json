@@ -9,6 +9,7 @@
     "serve": "node scripts/serve.mjs",
     "test": "node --test tests/*.test.mjs",
     "qa": "node tests/stage.mjs",
+    "qa:site": "node tests/site.mjs",
     "qa:controls": "node tests/complete.mjs",
     "qa:realtime": "node tests/realtime.mjs"
   },

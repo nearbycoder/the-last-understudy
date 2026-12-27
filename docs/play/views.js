@@ -34,7 +34,7 @@ export function menu(a) {
     case 'title':{
       if(guest)return '<div id="title"><div class="cover"></div><div class="corner">'+sound+'</div>'+
         '<div class="mast"><div class="topline eyebrow">'+mark+'A guest performance</div>'+
-        '<h1><small>The Ghost</small>Light</h1>'+
+        '<h1><small>The Ghost</small> Light</h1>'+
         '<p class="hook">They kept one last contract under the stage. Time two bells to steal it for Rook, the voice in your ear.</p>'+
         '<div class="title-actions">'+button('start',hasSave&&g.status!==L.CLEAR?'Continue heist':'Enter the trapdoor','play','cta','autofocus')+
         button('guide','Rook’s note','help')+button('settings','Settings','settings')+'</div></div>'+
@@ -44,7 +44,7 @@ export function menu(a) {
       return '<div id="title"><div class="cover"></div><div class="corner">'+sound+
         button('settings','','settings','square','aria-label="Settings"')+
         '</div><div class="mast"><div class="topline eyebrow">'+mark+'A time-loop heist</div>'+
-        '<h1><small>The Last</small>Understudy</h1>'+
+        '<h1><small>The Last</small> Understudy</h1>'+
         '<p class="hook">Each encore steals a year of every singer’s life. You have a stolen watch and as many chances as it takes.</p>'+
         '<div class="title-actions">'+button('start',start,'play','cta','autofocus')+
         (hasSave?fields:button('guide','How to play','help'))+(hasSave?team:button('settings','Settings','settings'))+

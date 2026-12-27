@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#150e15">
+  <title>The Last Understudy · A time-loop stealth heist</title>
+  <meta name="description" content="Steal back the years in a midnight opera house. Record your own accomplices in a free time-loop stealth game by nearbycoder.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The Last Understudy">
+  <meta property="og:description" content="One thief. A stolen watch. Four people who have to bow at once. Play the time-loop heist for free.">
+  <meta property="og:image" content="https://nearbycoder.github.io/the-last-understudy/media/cover.webp">
+  <meta property="og:image:alt" content="A masked thief in a red scarf and her blue shadow sneak through an opera house.">
+  <meta property="og:url" content="https://nearbycoder.github.io/the-last-understudy/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./media/crest.svg">
+  <link rel="preload" href="./fonts/bodoni.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./media/cover.webp" as="image">
+  <link rel="stylesheet" href="./identity.css">
+  <link rel="stylesheet" href="./playbill.css">
+  <script type="module" src="./bill.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the game</a>
+<header class="house">
+  <div class="house-line">
+    <a class="maker" href="#main"><span data-mark></span><span>nearbycoder <em>presents</em></span></a>
+    <nav aria-label="Playbill" id="chapters">
+      <a href="#heist">The heist</a>
+      <a href="#company">Company</a>
+      <a href="#controls">Controls</a>
+      <a href="#credits">Credits</a>
+    </nav>
+    <button id="overture" aria-pressed="false" title="Listen to the overture">
+      <i class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></i>
+      <span>Overture</span>
+    </button>
+    <button id="contents" aria-controls="chapters" aria-expanded="false" aria-label="Playbill menu"><i></i><i></i><i></i></button>
+  </div>
+  <audio preload="none" id="orchestra" src="./audio/gilt.mp3"></audio>
+</header>
+<main id="main">
+  <section class="poster" aria-labelledby="game-title">
+    <img class="painting" alt="" width="1672" height="941" src="./media/cover.webp" fetchpriority="high">
+    <div class="wash"></div>
+    <div class="motes" aria-hidden="true"></div>
+    <div class="inlay" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <button class="pull" aria-label="Pull the stage cord" title="Pull the stage cord" data-open="cellar">
+      <svg viewBox="0 0 44 182" fill="none" aria-hidden="true">
+        <path d="M22-6v110" stroke="#3b1e17" stroke-width="5"/>
+        <path d="M22-6v110" stroke="#b88043" stroke-width="3"/>
+        <path d="M21-6v110" stroke="#f8d790" stroke-width="2.5" stroke-dasharray="3 3"/>
+        <path d="M22 88l8 14-8 14-8-14Z" fill="#2a1617" stroke="#f4cb84" stroke-width="2"/>
+        <path d="M22 96l3 6-3 6-3-6Z" fill="#eeae5c"/>
+        <path d="M16 122q-1-5 6-10 7 5 6 10l-1 6 7 32-12 6-12-6 7-32Z" fill="#90542a" stroke="#ffdb83"/>
+        <path d="M19 128l-6 32m8-32-4 35m6-35v36m2-36 4 33M16 121h12m-12 5h12" stroke="#f5c477" stroke-width="2"/>
+      </svg>
+    </button>
+    <div class="bill-title">
+      <p class="eyebrow">A time-loop stealth heist</p>
+      <h1 id="game-title"><span>The Last</span> Understudy</h1>
+      <p class="tagline">Every encore costs a singer a year. You’ve stolen the watch. Now steal back the years.</p>
+      <div class="bookings">
+        <a href="./play/" class="admit"><i data-icon="play"></i><span>Play free</span><em aria-hidden="true">Admit one</em></a>
+        <a href="./media/trailer-720.mp4" class="watch" data-open="trailer">
+          <i data-icon="film"></i><span>Watch trailer<small>00:44 &nbsp; · &nbsp; English CC</small></span>
+        </a>
+      </div>
+      <small class="device">In your browser &nbsp; · &nbsp; Keyboard, mouse, touch or gamepad</small>
+    </div>
+  </section>
+
+  <article class="paper" id="heist">
+    <div class="margin">
+      <div class="folio" aria-hidden="true"><i></i> Twelve heists <b>✦</b> Eleven recruits <b>✦</b> One impossible bow <i></i></div>
+      <div class="synopsis">
+        <div class="libretto">
+          <p class="chapter"><span>I</span> The heist</p>
+          <h2>Be your own<br> accomplice.</h2>
+          <p>Vesper has sixteen seconds before the watch runs out. Wind it back and her last performance stays on stage.</p>
+          <div id="passages" aria-label="Gameplay scenes" role="group">
+            <button aria-pressed="true" data-plate="0"><b>01</b> Cast a shadow <i data-icon="right"></i></button>
+            <button aria-pressed="false" data-plate="1"><b>02</b> Borrow a face <i data-icon="right"></i></button>
+            <button aria-pressed="false" data-plate="2"><b>03</b> Turn the set <i data-icon="right"></i></button>
+            <button aria-pressed="false" data-plate="3"><b>04</b> Crack the vault <i data-icon="right"></i></button>
+          </div>
+        </div>
+        <figure class="plate">
+          <button class="plate-frame" id="zoom" data-open="gallery" aria-label="Enlarge gameplay capture">
+            <img id="still" src="./media/door.webp" alt="Vesper runs toward the stairs while her blue understudy holds the switch on the left." width="1600" height="800" loading="lazy">
+            <i data-icon="full"></i>
+          </button>
+          <figcaption>
+            <div aria-live="polite" aria-atomic="true">
+              <b id="tableau">Stage Door</b>
+              <p id="annotation">Record a run to the blue switch. Let your understudy hold the gate while you climb to the contract.</p>
+            </div>
+            <div class="turn"><button data-step="-1" aria-label="Previous gameplay capture"><i data-icon="left"></i></button><button data-step="1" aria-label="Next gameplay capture"><i data-icon="right"></i></button></div>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </article>
+
+  <section id="company" class="velvet">
+    <div class="margin">
+      <p class="chapter"><span>II</span> The company</p>
+      <h2>Give them back their time.</h2>
+      <p class="lede">Each contract frees a member of the company. Spend the years you recover to hire them for the next job.</p>
+      <div class="cast" aria-label="Select a performer" role="group"></div>
+      <div class="credit" aria-live="polite" aria-atomic="true">
+        <h3><span id="sitter">Sylvie</span> <em id="role">the dresser</em></h3>
+        <p id="talent">Quick hands. Sweeps up contracts, keys and garnets as you pass them.</p>
+      </div>
+      <p class="afterword">Take the last bow to unlock <em>Night Shift</em> and <em>Bare Hands</em>, two new ways to rob the house.</p>
+    </div>
+  </section>
+
+  <section class="paper" id="controls">
+    <div class="margin notes">
+      <div>
+        <p class="chapter"><span>III</span> Controls</p>
+        <h2>Know your cues.</h2>
+        <div class="schemes" role="group" aria-label="Control guide">
+          <button data-device="key" aria-pressed="true">Keyboard</button>
+          <button data-device="tap" aria-pressed="false">Mouse &amp; touch</button>
+          <button data-device="pad" aria-pressed="false">Gamepad</button>
+        </div>
+        <table id="bindings" aria-live="polite">
+          <caption class="sr-only">Key bindings</caption>
+          <tbody>
+            <tr><th scope="row">Move</th><td>A / D or left / right</td></tr>
+            <tr><th scope="row">Use</th><td>Space or E</td></tr>
+            <tr><th scope="row">Record</th><td>R</td></tr>
+            <tr><th scope="row">Edit</th><td>F</td></tr>
+            <tr><th scope="row">Pause</th><td>Esc</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <aside class="marginalia">
+        <button class="plate-frame" data-open="editor" aria-label="Enlarge the take editor screenshot">
+          <img src="./media/cutting-room.webp" alt="The cutting room, with a timeline above Resume here and Record to here." width="1280" height="720" loading="lazy">
+          <i data-icon="full"></i>
+        </button>
+        <h3>From the cutting room</h3>
+        <p>Scrub to any moment, trim a take or replace it. The clock waits for your first move. A retry keeps your shadows.</p>
+        <details>
+          <summary>Assistance, captions &amp; saves</summary>
+          <p>Open Settings on the title screen or pause mid-heist. Rehearsal slows time and cuts exposure in half. Unseen lets you pass through the light. Both add four seconds and keep your rescues.</p>
+          <p>Turn on captions, high contrast, reduced motion or the 30 fps performance mode. Adjust the score, effects and master volume separately, or mute everything.</p>
+          <p>Your casebook, company and current takes save to this browser. When storage is blocked, keep the tab open. Records and challenge seals require standard rules.</p>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <section class="final-call" aria-label="The stage door">
+    <div class="margin">
+      <span data-mark></span>
+      <h2>The curtain’s going up.</h2>
+      <div class="bookings">
+        <a class="admit" href="./play/"><i data-icon="play"></i><span>Play free</span><em aria-hidden="true">Admit one</em></a>
+        <button class="watch" id="whisper"><i data-icon="sound"></i><span>Hear Rook<small>A backstage cue</small></span></button>
+      </div>
+      <audio id="cue" preload="none" src="./media/shadow.mp3"></audio>
+      <p class="hint" id="hint" aria-live="polite">P.S. If you hear a knock below the boards, <a href="#main" id="thread">follow the gold thread</a>.</p>
+    </div>
+  </section>
+</main>
+<footer id="credits">
+  <div class="margin">
+    <div class="signature"><span data-mark></span><p><strong>The Last Understudy</strong><br>A game by nearbycoder</p></div>
+    <div class="links">
+      <a href="https://github.com/nearbycoder/the-last-understudy"><i data-icon="code"></i> Source &amp; credits</a>
+      <a href="https://github.com/nearbycoder/the-last-understudy/blob/main/LICENSE">MIT code</a>
+      <a href="https://github.com/nearbycoder/the-last-understudy/blob/main/MEDIA.md">CC BY 4.0 media</a>
+      <a class="coffee" href="https://buymeacoffee.com/nearbycoder"><i data-icon="coffee"></i> Buy Me a Coffee</a>
+    </div>
+  </div>
+</footer>
+
+<dialog id="trailer" aria-label="Watch the trailer">
+  <div class="dialog-bar"><span class="eyebrow">The Last Understudy · Trailer</span><button class="dismiss" aria-label="Close trailer" data-close autofocus><i data-icon="close"></i></button></div>
+  <video controls playsinline preload="none" width="1280" height="720" poster="./media/archive.webp">
+    <source src="./media/trailer-720.mp4" type="video/mp4">
+    <track kind="captions" srclang="en" label="English" src="./media/trailer.vtt" default>
+    <a href="./media/trailer-720.mp4">Download trailer</a>
+  </video>
+  <details>
+    <summary>English transcript</summary>
+    <p><em>A watch ticks. The orchestra begins.</em></p>
+    <p>Vesper — I came here to steal a watch. Then I saw what they kept in the vault. Every encore costs each singer a year of their life.</p>
+    <p>There’s one thing the house didn’t count on. Every time I turn back the clock, I get another accomplice. She takes the switch. I slip past the guard. And tonight, we steal back every year.</p>
+    <p><em>A bell chimes.</em> The Last Understudy.</p>
+    <p><a href="./media/trailer.vtt">Caption file</a> &nbsp; <a href="./media/trailer-720.mp4">Download MP4</a></p>
+  </details>
+</dialog>
+<dialog id="gallery" aria-label="Gameplay captures">
+  <div class="dialog-bar"><span class="eyebrow" id="gallery-name">Stage Door</span><button class="dismiss" aria-label="Close gallery" data-close autofocus><i data-icon="close"></i></button></div>
+  <img id="bigger" width="1600" height="800" alt="">
+  <div class="dialog-bar"><p id="gallery-copy"></p><div class="turn"><button data-step="-1" aria-label="Previous capture"><i data-icon="left"></i></button><button data-step="1" aria-label="Next capture"><i data-icon="right"></i></button></div></div>
+</dialog>
+<dialog id="editor" aria-label="Take editor">
+  <div class="dialog-bar"><span class="eyebrow">The cutting room</span><button class="dismiss" aria-label="Close screenshot" data-close autofocus><i data-icon="close"></i></button></div>
+  <img src="./media/cutting-room.webp" width="1280" height="720" alt="Rewind a take by moving the gold slider. Resume, record the selected section or replace an understudy.">
+</dialog>
+<dialog id="cellar" aria-labelledby="guest-title">
+  <button class="dismiss" aria-label="Close trapdoor" data-close autofocus><i data-icon="close"></i></button>
+  <div class="guest">
+    <span data-mark></span>
+    <p class="eyebrow">A note from the lookout</p>
+    <h2 id="guest-title">The Ghost Light</h2>
+    <p>They hid my contract below the stage. There are two bells, one gate and two seconds to get through. Bring a couple of friends.</p>
+    <p class="signed">— Rook</p>
+    <a class="admit" href="./play/?house=ghost-light"><i data-icon="play"></i><span>Play the secret heist</span></a>
+    <small>Separate save &nbsp; · &nbsp; Win a gold scarf for Vesper</small>
+  </div>
+  <div class="floorboards" aria-hidden="true"><i></i><i></i></div>
+</dialog>
+<div id="notice" role="status" hidden></div>
+</body>
+</html>

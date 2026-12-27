@@ -8,7 +8,9 @@ This is a time-loop stealth game with twelve authored heists. Leave recorded sha
 
 ## Run locally
 
-The static game is in `docs/play/`. With Node.js 22+, run `npm run serve` and open [the game](http://127.0.0.1:41831/the-last-understudy/play/). A regular static server rooted at `docs/` works as well. Serve `.wasm` with the `application/wasm` media type. No runtime packages, backend, account or API key are needed.
+With Node.js 22+, run `npm run serve` and open [the playbill](http://127.0.0.1:41831/the-last-understudy/) or [the game](http://127.0.0.1:41831/the-last-understudy/play/). A regular static server rooted at `docs/` works as well. Serve `.wasm` with the `application/wasm` media type. No runtime packages, backend, account or API key are needed.
+
+![Stage Door played in the browser](docs/media/stage.webp)
 
 ## Build and test
 
