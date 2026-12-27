@@ -58,8 +58,13 @@ export const company=[
   ['Lou','Soft landing','Cuts dash recovery from 1.37 to 0.77 seconds.','Dash'],
   ['Mirelle','First bell','Rings the first service bell 1.2 seconds into each take.','Auto bell'],
   ['Gus','Body double','Draws the watch away on your first full alert each take.','Rescue'],
-  ['Kit','Wardrobe call','Dresses you in a four-second disguise at the start of each take.','Auto mask']
+  ['Kit','Wardrobe call','Dresses you in a four-second disguise at the start of each take.','Auto mask'],
+  ['Ada','Resonance','Each bell cuts all the searchlights for as long as it rings.','Blackout'],
+  ['Basil','Tracing paper','Shadows pass you any key or garnet they pick up, right on cue.','Pass loot'],
+  ['Noor','Latch wire','Ordinary switches stay down for two seconds after anyone steps off.','Delay'],
+  ['Fenn','Ghost signature','Let a shadow steal a contract for you while you take the escape route.','Pass deed']
 ];
+export const years=n=>n+' year'+(n===1?'':'s');
 
 export const modes=['Story','Night Shift','Bare Hands'];
 export const conditions=[

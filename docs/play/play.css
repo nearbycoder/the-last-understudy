@@ -80,6 +80,11 @@ body.navigating #over button:focus{outline:2px solid var(--ghost);outline-offset
  color:var(--fog);background:#211821}
 #risk,#perk{width:25%;display:flex;gap:6px;align-items:center}
 #perk{justify-content:flex-end;text-transform:none;letter-spacing:.015em;font-family:DM;font-weight:500;font-size:13px;color:var(--gold)}
+#perk>span{display:flex;justify-content:flex-end;margin-right:4px}
+#perk .cameo{width:24px;height:26px;margin-left:-8px;filter:drop-shadow(1px 0 1px #100910)}
+#perk .cameo:first-child{margin-left:0}
+#perk:hover{color:var(--paper);text-decoration:underline}
+#perk{padding:0;white-space:nowrap}
 #mission{color:var(--paper);text-align:center;letter-spacing:.06em}
 #risk{color:var(--green)}
 #risk.hot{color:#ff8c76}
@@ -95,6 +100,9 @@ body.navigating #over button:focus{outline:2px solid var(--ghost);outline-offset
 #caption{bottom:1.1%;color:var(--paper)}
 #caption b{font:600 .94em var(--narrow);color:var(--gold);text-transform:uppercase;letter-spacing:.08em;margin-right:10px}
 #toast{top:3.5%;color:var(--ghost);border-color:var(--ghost);font-size:15px;animation:arriveTag .2s ease}
+#toast.credited{display:flex;align-items:center;gap:8px;padding:4px 14px 4px 6px}
+#toast b{color:var(--gold);font:600 1.06em var(--narrow);letter-spacing:.04em;text-transform:uppercase}
+#toast .cameo{width:32px;height:auto;flex:none}
 @keyframes arriveTag{from{transform:translate(-50%,-7px);opacity:0}}
 #floorplan{width:100%;display:none;height:56px;touch-action:none;cursor:pointer;background:#140e16;border-bottom:1px solid var(--wire)}
 #note{min-height:38px;display:grid;place-items:center;color:#ffe6bc;padding:6px 13px;font-size:clamp(14px,1.15vw,18px);line-height:1.3;text-align:center;text-wrap:balance;background:#1d151e}
@@ -158,6 +166,39 @@ input[type=range]{accent-color:var(--gold);min-height:25px;touch-action:pan-y}
 .hire:disabled{opacity:.66}
 .hire:disabled strong{color:var(--fog)}
 .hire b{display:flex;gap:6px;align-items:center;font-weight:600}
+.liberated{display:flex;align-items:center;justify-content:center;gap:15px}
+.liberated>div{display:grid;text-align:left;justify-items:start;gap:8px}
+.liberated .eyebrow{font-size:13px}
+.liberated .stamp{font-size:18px}
+.liberated .cameo{width:76px}
+.case .register{position:absolute;top:6px;right:7px;width:32px}
+.case .register+strong{max-width:calc(100% - 19px)}
+.ticket.roster{width:min(100%,986px);gap:14px}
+.roster .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.roster .hire{padding:10px 12px;gap:6px}
+.hire .sitter{display:flex;align-items:center;justify-content:flex-start;gap:7px}
+.sitter .cameo{width:46px;flex:none;height:auto}
+.sitter span{flex-direction:column;gap:2px;color:var(--paper);font:600 16px/1.1 var(--serif);text-transform:none;letter-spacing:-.015em}
+.hire .sitter b{font:600 14px/1.2 var(--narrow);letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.working .sitter b{color:var(--green)}
+.hire .rate{margin-top:auto;justify-content:flex-start;align-items:center;gap:4px;padding-top:3px;font-size:13px}
+.hire .rate .symbol{width:15px;height:15px}
+.hire.working .sitter span{color:var(--paper)}
+.hire:not(:disabled):hover .cameo{transform:translateY(-1px)}
+.hire:disabled .cameo{filter:grayscale(.82)}
+@media(max-width:850px){.roster .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){
+  .roster .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .roster .hire{padding:8px}
+  .sitter .cameo{width:33px}.sitter span{font-size:15px}
+  .hire .sitter{gap:4px}
+  .liberated .cameo{width:56px}
+  .liberated .eyebrow{font-size:11px;letter-spacing:.09em}
+  .liberated .stamp{font-size:15px}
+  .case .register{display:none}
+  .case .register+strong{max-width:none}
+}
+@media(max-width:375px){.sitter span{font-size:14px}.sitter .cameo{width:28px}}
 .guide{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px 25px;text-align:left}
 .guide section{border-top:1px solid var(--wire);padding:12px 0 9px}
 .guide h3{color:var(--gold);display:flex;align-items:center;gap:8px;margin-bottom:4px}

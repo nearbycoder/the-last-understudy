@@ -4,7 +4,8 @@ import {Stage} from './stage.js';
 import {cues,Score} from './sound.js';
 import {Controls,pads} from './input.js';
 import {menu} from './views.js';
-import {cases,company,number,secs,modes,motionNames} from './program.js';
+import {cases,company,number,secs,modes,motionNames,years} from './program.js';
+import {portrait} from '../cameos.js';
 import {directions,plot} from './guide.js';
 import {icon,icons} from '../deco.js';
 
@@ -73,8 +74,15 @@ class Production {
     this.captionEnd=this.elapsed+ms/1000;
     $('caption').hidden=!this.prefs.captions;
   }
-  toast(txt,ms=1850) {
-    set('toast',txt);$('toast').hidden=false;this.toastEnd=this.elapsed+ms/1000;
+  toast(txt,ms=1850,member=-1) {
+    const node=$('toast');
+    node.classList.toggle('credited',member>=0);
+    node.replaceChildren();
+    if(member>=0){
+      node.insertAdjacentHTML('afterbegin',portrait(member)+'<b>'+company[member][0]+'</b>');
+    }
+    node.append(document.createTextNode(txt));
+    node.hidden=false;this.toastEnd=this.elapsed+ms/1000;
   }
   appearance() {
     document.body.classList.toggle('high',this.prefs.contrast);
@@ -189,6 +197,7 @@ class Production {
     this.show('live');
     this.iris=this.prefs.reduce?0:.49;
     this.score.scene(this.g.id);
+    if(!keep&&this.g.state[L.DUTY]&64)this.toast('First disguise ready',2100,6);
     this.save();
   }
   restart(action='retry',...args) {
@@ -275,7 +284,7 @@ class Production {
       const active=s[L.CREW]&(1<<v);
       if(g.call(active?'enable':'hire',v)){
         this.save();this.refresh(full);
-        this.message(company[v][0]+(s[L.TOGGLES]&(1<<v)?' is resting.':' is on duty.'));
+        this.message(company[v][0]+(s[L.TOGGLES]&(1<<v)?' will rest next loop.':' joins your next loop.'));
       }
       return;
     }
@@ -317,9 +326,17 @@ class Production {
     html('slots',Array.from({length:meta[L.CAPACITY]},(_,i)=>'<i class="'+(i<g.count?'taken':'')+'"></i>').join(''));
     $('slots').setAttribute('aria-label',g.count+' of '+meta[L.CAPACITY]+' shadows');
     html('notches',Array.from({length:g.count},(_,i)=>'<i style="left:'+Math.min(99,meta[L.LENGTHS+i]/total*100)+'%"></i>').join(''));
-    const active=meta[L.CREW]&~meta[L.TOGGLES];
-    const left=meta[L.MODE]===2?0:company.filter((v,i)=>active&(1<<i)).length;
-    set('perk',left?left+' on duty · '+meta[L.BANK]+' years':meta[L.BANK]+' free years');
+    const active=meta[L.DUTY],cast=active+'-'+meta[L.BANK];
+    if(this.onStage!==cast) {
+      this.onStage=cast;
+      const names=company.map((v,i)=>i).filter(i=>active&(1<<i));
+      const faces=names.slice(0,5).map(portrait).join('');
+      $('perk').innerHTML=names.length?
+        '<span>'+faces+'</span>'+names.length+' on duty · '+years(meta[L.BANK]):
+        icon('crew')+years(meta[L.BANK])+' free';
+      $('perk').title='Your company'+(names.length?' · '+names.map(i=>company[i][0]).join(', '):'');
+      $('perk').setAttribute('aria-label',$('perk').title+' · '+years(meta[L.BANK])+' free');
+    }
     const status=s[L.HIDE]?'Hidden':s[L.MASK]?'Masked · '+secs(s[L.MASK])+' s':
       s[L.HEAT]?'Exposure '+Math.ceil(s[L.HEAT]/10)+'%':meta[L.ASSIST]?motionNames[meta[L.ASSIST]]:'Unseen';
     set('risk',status);
@@ -355,12 +372,19 @@ class Production {
     this.score.sound(event,g);
     if(event)this.stage.event(event,s,this.elapsed);
     if(event===L.EV_BLOCK)this.toast('Still locked · check the matching symbol');
-    if(event===L.EV_SAVE)this.toast('Gus sent a body double. Slip away!');
+    if(event===L.EV_SAVE)this.toast('Body double! Slip away.',1900,5);
     if(event===L.EV_RELEASE)this.toast('All four bows · the last lock is open',2900);
-    if(event===L.EV_PAPER)this.toast((!(input&L.ACTION)?'Sylvie · ':'')+'Contract stolen');
-    if(event===L.EV_KEY)this.toast((!(input&L.ACTION)?'Sylvie · ':'')+'Vault key secured');
-    if(event===L.EV_GEM)this.toast('Garnet secured · escape to keep it');
-    if(event===L.EV_BELL)this.toast((s[L.T]===72&&s[L.USE]===0?'Mirelle · ':'')+'Watch distracted');
+    const auto=input&L.ACTION?-1:0;
+    if(event===L.EV_PAPER)this.toast('Contract stolen',1850,auto);
+    if(event===L.EV_KEY)this.toast('Vault key secured',1850,auto);
+    if(event===L.EV_GEM)this.toast('Garnet secured',1850,auto);
+    if(event===L.EV_FETCH)this.toast('A shadow passed the key',1850,8);
+    if(event===L.EV_SEAL)this.toast('A shadow stole the contract',1850,10);
+    if(event===L.EV_STONE)this.toast('A shadow passed the garnet',1850,8);
+    if(event===L.EV_BELL) {
+      const dark=s[L.DUTY]&128&&g.objects.some(o=>o.kind===L.SPOT);
+      this.toast(dark?'Watch distracted · lights out':'Watch distracted',1850,dark?7:s[L.T]===72&&s[L.USE]===0?4:-1);
+    }
     if(event===L.EV_MASK)this.toast('Costume on · a dash will tear it');
     if(event===L.EV_TURN)this.toast('Scenery turned');
     if(event===L.EV_DASH&&oldMask)this.toast('Disguise torn');

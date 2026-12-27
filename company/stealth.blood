@@ -64,7 +64,8 @@ priv fn expose(mut s: [i32]) {
         }
         for i in 0..objects(s) {
             let k = obj(i)
-            if s[k] == SPOT && s[k + 2] == s[FLOOR] && (s[k + 5] == 0 || !has(s[POWER], s[k + 5])) {
+            if s[k] == SPOT && s[k + 2] == s[FLOOR] && !(profile(s, 128) && s[LURE] > 0) &&
+                (s[k + 5] == 0 || !has(s[POWER], s[k + 5])) {
                 let center = spot(s[k + 1], s[k + 3], s[k + 4], s[T])
                 if ab(center - px(s)) < 84 {
                     rate = std.num.max(rate, 32)
@@ -169,6 +170,7 @@ pub fn tick(mut s: [i32], direction: i32, input: i32) -> i32 {
     s[LURE] = decay(s[LURE])
     s[TURN] = decay(s[TURN])
     s[ACT] = decay(s[ACT])
+    decay_latches(mut s)
     conduct(mut s)
     pressure(mut s)
     let occupied = s[HIDE] > 0 || s[TRAVEL] > 0

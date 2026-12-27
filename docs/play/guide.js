@@ -1,6 +1,6 @@
 import * as L from './layout.js';
 import {cases,number,secs} from './program.js';
-import {powers,roman,links,available,collected} from './fixtures.js';
+import {powers,roman,links,available,collected,unlit} from './fixtures.js';
 import {rect,line,diamond,dot,foot,ice,gold,leaf,red,green} from './ink.js';
 
 const signal=bits=>powers(bits).map(x=>roman[x]).join(' + ');
@@ -86,7 +86,7 @@ export function plot(canvas,g,s,stage) {
       case L.PLATE:case L.MARK:diamond(c,x,y,4,available(o,s,g.id)?links[o.a]:'#1c131c',links[o.a],1.3);break;
       case L.COSTUME:case L.CRANK:case L.BELL:dot(c,x,y,2.7,gold);break;
       case L.GATE:case L.GRILLE:case L.SCREEN:if(!available(o,s,g.id))rect(c,x-1,y-6,2,12,red);break;
-      case L.SPOT:if(!o.c||!(s[L.POWER]&o.c))rect(c,(g.spot(o,s[L.T])-84)*sx,y-2,168*sx,4,'#ffc5768f');break;
+      case L.SPOT:if(!unlit(o,s,g))rect(c,(g.spot(o,s[L.T])-84)*sx,y-2,168*sx,4,'#ffc5768f');break;
     }
   }
   for(let i=0;i<g.count;i++) {

@@ -1,7 +1,7 @@
 import * as L from './layout.js';
 import {PI,TAU,sin,cos,abs,clamp,mix,smooth,ink,gold,leaf,paper,ice,red,green,rng,grad,bloom,rect,art,poly,line,oval,dot,arc,spark,label,diamond,fan,foot,surface} from './ink.js';
 import {backdrop,curtainSurface,venues} from './scenery.js';
-import {drawFixture,cage,available,collected,links} from './fixtures.js';
+import {drawFixture,cage,available,links,unlit} from './fixtures.js';
 import {thief,watchman} from './actors.js';
 
 function rideProgress(o,remain) {
@@ -48,7 +48,7 @@ function beam(c,g,x,y,r,dx,dy,span,points,time,alert,quality) {
 }
 function spotlight(c,stage,game,s,o,t,quality) {
   const x=o.x,y=foot(o.f,game.levels),gy=y-152;
-  const to=game.spot(o,s[L.T]),angle=-Math.atan2(to-x,146),off=o.c&&(s[L.POWER]&o.c)===o.c;
+  const to=game.spot(o,s[L.T]),angle=-Math.atan2(to-x,146),off=unlit(o,s,game);
   const danger=s[L.DANGER]===o.k,hot=danger?red:leaf;
   if(!off) {
     beam(c,stage,x,gy,80,to-x,150,85,[to-84,y,to+84,y],t,danger,quality);
@@ -124,7 +124,7 @@ function actor(c,game,s,ghost,t,staticTime,alpha=1,trail=false) {
     const yy=y-(mask?123:108);
     if(!bow)poly(c,[x-7,yy-5,x,yy,x+7,yy-5,x,yy+5],'#ff5663','#fff6d0',.95);
     if(!bow&&(s[L.HEAT]>0||mask)){
-      const amount=mask?s[L.MASK]/(s[L.MASK]>345||game.state[L.CREW]&4?540:345):s[L.HEAT]/1000;
+      const amount=mask?s[L.MASK]/(game.state[L.DUTY]&4?540:345):s[L.HEAT]/1000;
       rect(c,x-23,yy-11,46,5,ink);rect(c,x-22,yy-10,44*amount,3,mask?leaf:red);
     }
     if(hide){
@@ -192,9 +192,11 @@ export class Stage {
   event(event,s,when) {
     if(this.reduce||!event)return;
     const {x,y}=position(this.game,s,false);
-    const k=event===L.EV_BELL?[s[L.FX_X],foot(s[L.FX_FLOOR],this.game.levels)]:[x,y];
-    if([L.EV_PAPER,L.EV_KEY,L.EV_GEM,L.EV_MASK,L.EV_PLATE,L.EV_RELEASE,L.EV_BELL,L.EV_SAVE,L.EV_CAUGHT,L.EV_TURN].includes(event)){
+    const transfer=[L.EV_FETCH,L.EV_SEAL,L.EV_STONE].includes(event);
+    const k=event===L.EV_BELL||transfer?[s[L.FX_X],foot(s[L.FX_FLOOR],this.game.levels)]:[x,y];
+    if(transfer||[L.EV_PAPER,L.EV_KEY,L.EV_GEM,L.EV_MASK,L.EV_PLATE,L.EV_RELEASE,L.EV_BELL,L.EV_SAVE,L.EV_CAUGHT,L.EV_TURN].includes(event)){
       this.events.push({event,x:k[0],y:k[1],when});
+      if(transfer)this.events.push({event,x,y,when});
     }
   }
   draw(s,elapsed,{preview=false,iris=0,focus=0}={}) {

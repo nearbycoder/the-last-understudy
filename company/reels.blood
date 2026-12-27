@@ -7,8 +7,15 @@ priv fn store_frame(mut s: [i32]) {
     for j in 0..FRAME { s[d + j] = s[j] }
 }
 
+// The cast is fixed for a take. A purchase or a duty change cannot alter
+// the rules halfway through a recording or its scrubbed history.
+priv fn call_sheet(mut s: [i32]) {
+    s[DUTY] = if s[MODE] == 2 { 0 } else { s[CREW] ^ (s[CREW] & s[TOGGLES]) }
+}
+
 priv fn reset(mut s: [i32]) {
     for i in 0..FRAME { s[i] = 0 }
+    call_sheet(mut s)
     s[X] = s[START] * HZ
     s[FLOOR] = s[START_F]
     s[FACE] = if s[START] > 600 { -1 } else { 1 }

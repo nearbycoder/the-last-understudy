@@ -65,11 +65,31 @@ priv fn stagehand(mut s: [i32], k: u64) {
     }
 }
 
+priv fn handoff(mut s: [i32], k: u64) {
+    let item = s[k]
+    let flag: i32 = 0
+    let event: i32 = 0
+    if profile(s, 256) {
+        if item == KEY { flag = 4; event = EV_FETCH }
+        if item == RUBY { flag = 2; event = EV_STONE }
+    }
+    if item == CONTRACT && profile(s, 1024) { flag = 1; event = EV_SEAL }
+    if flag != 0 && !has(s[LOOT], flag) {
+        s[LOOT] = s[LOOT] | flag
+        s[EVENT] = event
+        s[FX_X] = s[k + 1]
+        s[FX_FLOOR] = s[k + 2]
+    }
+}
+
 priv fn conduct(mut s: [i32]) {
     for i in 0..s[COUNT].to_u64() {
         if s[T] <= s[LENGTHS + i] {
             let k = s[echo(s, i, s[T]) + 7]
-            if k > 0 { stagehand(mut s, k.to_u64()) }
+            if k > 0 {
+                stagehand(mut s, k.to_u64())
+                handoff(mut s, k.to_u64())
+            }
         }
     }
     if profile(s, 16) && s[T] == 72 {
@@ -78,6 +98,32 @@ priv fn conduct(mut s: [i32]) {
             if s[k] == BELL { ring(mut s, k); break }
         }
     }
+}
+
+// Noor rigs each ordinary switch with its own two-second release delay.
+// The three small counters travel in one history word. Bow marks must
+// still be held by four actors on the very same frame.
+priv fn delay(s: [i32], i: i32) -> i32 {
+    (s[LATCHES] >> (8 * i)) & 255
+}
+
+priv fn decay_latches(mut s: [i32]) {
+    if s[LATCHES] == 0 { return }
+    s[LATCHES] = decay(delay(s, 0)) | (decay(delay(s, 1)) << 8) | (decay(delay(s, 2)) << 16)
+}
+
+priv fn sustain(mut s: [i32], pressed: i32) -> i32 {
+    let active = pressed
+    let counters: i32 = 0
+    for i in 0..3 {
+        let n = i.to_i32()
+        let flag = 1i32 << n
+        let t = if has(pressed, flag) { 120i32 } else { delay(s, n) }
+        if t > 0 { active = active | flag }
+        counters = counters | (t << (8 * n))
+    }
+    s[LATCHES] = counters
+    active
 }
 
 priv fn pressure(mut s: [i32]) {
@@ -99,6 +145,7 @@ priv fn pressure(mut s: [i32]) {
                 (kind == PLATE || s[a + 6] == bit) { active = active | bit }
         }
     }
+    if profile(s, 512) && s[SCENE] != SCENES - 1 { active = sustain(mut s, active) }
     if s[POWER] != active && active != 0 && s[EVENT] == 0 { s[EVENT] = EV_PLATE }
     s[POWER] = active
     if s[SCENE] == SCENES - 1 && active == 15 && !has(s[LOOT], 1) {
@@ -106,6 +153,17 @@ priv fn pressure(mut s: [i32]) {
         s[EVENT] = EV_RELEASE
         s[GRACE] = 120
     }
+}
+
+test "two switches keep separate release delays" {
+    let s: [i32; 128] = [0; 128]
+    assert sustain(mut s, 1) == 1
+    for _ in 0..80 { decay_latches(mut s) }
+    assert sustain(mut s, 2) == 3
+    for _ in 0..40 { decay_latches(mut s) }
+    assert sustain(mut s, 0) == 2
+    for _ in 0..80 { decay_latches(mut s) }
+    assert sustain(mut s, 0) == 0
 }
 
 priv fn interact(mut s: [i32], input: i32) {

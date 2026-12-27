@@ -116,16 +116,58 @@ test('all 36 routes from fresh memory, no state injection or hires, bow and stre
     assert.ok(g.state[L.BADGES+id]&[1,8,16][mode]);
     assert.equal(g.state[L.CREW],0);
   }
-  assert.equal(g.state[L.BANK],36);
+  assert.equal(g.state[L.BANK],36+24);
   assert.equal(g.state[L.TOTAL],12);
-  for(let i=0;i<7;i++)assert.equal(g.call('hire',i),1);
-  assert.equal(g.state[L.BANK],4);
+  for(let i=0;i<L.MEMBERS;i++)assert.equal(g.call('hire',i),1);
+  assert.equal(g.state[L.BANK],6);
+  assert.ok(g.begin(1,2));
+  assert.equal(g.state[L.DUTY],0);
+  perform(g,routeFor(1,2));
+  assert.equal(g.state[L.AWARD],0);
+  assert.equal(g.state[L.BANK],6);
   assert.ok(g.begin(0));
+  assert.equal(g.state[L.DUTY],2047);
   assert.equal(g.state[L.CAPACITY],3);
   assert.ok(g.state[L.MASK]>0);
   assert.equal(g.state[L.LIMIT],21*60);
   perform(g);
-  assert.equal(g.state[L.BANK],4);
+  assert.equal(g.state[L.BANK],6);
+});
+
+test('hired shadows collect on the recorded tick, even when the player is elsewhere',()=>{
+  const g=fresh(),s=g.state;
+  for(let i=0;i<12;i++){g.begin(i);perform(g)}
+  for(const id of [8,10])assert.ok(g.call('hire',id));
+  assert.ok(g.begin(0));
+  perform(g,[325,'record',1080,'use',826,'use',861,'use'],{partial:true});
+  const pickup=g.time;
+  assert.equal(s[L.LOOT],3);
+  assert.ok(g.call('cast',1,g.time));
+  for(let i=0;i<pickup-1;i++)g.tick(0,L.WAIT);
+  assert.equal(s[L.LOOT],2);
+  assert.equal(g.tick(),L.EV_SEAL);
+  assert.equal(s[L.LOOT],3);
+  assert.equal(s[L.FLOOR],0);
+  assert.ok(g.begin(3));
+  perform(g,[872,'use','record'],{partial:true});
+  for(let i=0;i<s[L.LENGTHS];i++)g.tick(0,L.WAIT);
+  assert.equal(s[L.LOOT],4);
+  assert.equal(s[L.EVENT],L.EV_FETCH);
+});
+
+test('a change to the call sheet takes effect on reset, the last bow still requires four actors',()=>{
+  const g=fresh(),s=g.state;
+  for(let i=0;i<12;i++){g.begin(i);perform(g)}
+  g.begin(0);
+  assert.ok(g.call('hire',9));assert.equal(s[L.DUTY],0);
+  g.call('retry');assert.equal(s[L.DUTY],512);
+  perform(g,[325,515],{partial:true});
+  assert.equal(s[L.HOLD],0);assert.equal(s[L.POWER],1);
+  assert.ok(s[L.LATCHES]);
+  for(let i=0;i<121;i++)g.tick();
+  assert.equal(s[L.POWER],0);
+  g.begin(11);perform(g,[141,'use',336],{partial:true});
+  assert.equal(s[L.POWER],0);assert.equal(s[L.LATCHES],0);
 });
 
 test('assistance gives time to plan and cannot be toggled to award a perfect run',()=>{

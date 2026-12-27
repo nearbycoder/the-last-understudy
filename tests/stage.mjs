@@ -63,7 +63,9 @@ async function pointer(touch) {
   await shot(p,touch?'touch-escape':'mouse-escape');
   await step(1080,1);await f(p,75);
   assert.equal((await scene(p,'win')).completed,1);
-  await click('crew');await click('hire:0');await scene(p,'crew');await click('back');
+  await shot(p,touch?'win-mobile':'win');
+  await click('crew');await click('hire:0');await scene(p,'crew');
+  await shot(p,touch?'company-mobile':'company');await click('back');
   assert.equal((await state(p)).hires,1);
   await click('next');await scene(p,'live');
   await step(244);await f(p,45);await step(436);await f(p,68);

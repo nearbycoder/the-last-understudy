@@ -1,6 +1,7 @@
 import * as L from './layout.js';
-import {cases,role,company,number,clock,secs,modes,motionNames,conditions,assists} from './program.js';
+import {cases,role,company,number,clock,secs,modes,motionNames,conditions,assists,years} from './program.js';
 import {icon,mark,ornament,coffee,source} from '../deco.js';
+import {cameo,portrait} from '../cameos.js';
 
 const button=(id,txt,glyph='',style='outline',attrs='')=>
   '<button type="button" class="'+style+'" data-command="'+id+'" '+attrs+'>'+(glyph?icon(glyph):'')+txt+'</button>';
@@ -15,7 +16,7 @@ const yn=x=>x?'On':'Off';
 const actions=(name,value,txt)=>button(name,'<span>'+txt+'</span><strong>'+value+' '+icon('right')+'</strong>','','option');
 const tabs=(key,items,chosen)=>'<div class="tabs">'+items.map((name,i)=>button(key+':'+i,name,'','','aria-pressed="'+(i===chosen)+'"')).join('')+'</div>';
 function funds(s) {
-  return '<div class="totals"><span>'+icon('watch')+s[L.BANK]+' years free</span><span>'+icon('page')+s[L.TOTAL]+' / 12 rescued</span></div>';
+  return '<div class="totals"><span>'+icon('watch')+years(s[L.BANK])+' free</span><span>'+icon('page')+s[L.TOTAL]+' / 12 rescued</span></div>';
 }
 function labels(mask) {
   return '<span class="medals">'+['check','diamond','stealth','moon','mask'].map((name,i)=>icon(name,mask&(1<<i)?'':'off')).join('')+'</span>';
@@ -65,17 +66,17 @@ export function menu(a) {
       const final=id===11&&s[L.MODE]===0;
       const showNext=s[L.MODE]===0&&id!==11;
       let perk='';
-      if(amount>0){
+      if(amount>=3){
         if(id===0)perk='<strong>Sylvie can now collect loot for you.</strong>';
         if(id===3||id===7)perk='<strong>Room for '+(id===3?'two':'three')+' recorded shadows.</strong>';
       }
       const ratings=s[L.WIN_TAKES];
       const note=s[L.MODE]?(ratings?modes[s[L.MODE]]+' seal earned':'Practice run · turn off assistance for a seal'):
         [ratings&2?'Garnet recovered':'',ratings&4?'Clean escape':'',s[L.SAFE]?'Personal best':''].filter(Boolean).join(' · ');
-      return box('<span class="stamp">Contract void</span>'+
+      return box('<div class="liberated">'+cameo(id)+'<div><span class="stamp">Contract void</span><span class="eyebrow">'+role(id)+'</span></div></div>'+
         head('Heist '+number(id+1)+' · '+clock(s[L.BEAT]+g.time)+' · '+s[L.RECORDS]+' recording'+(s[L.RECORDS]===1?'':'s'),person+' is free.')+
         '<p class="line">'+after+'</p>'+
-        '<div class="callout">'+(amount?'<h3>+'+amount+' liberated years</h3>':'')+perk+
+        '<div class="callout">'+(amount?'<h3>+'+years(amount)+' liberated</h3>':'')+perk+
         (note?small(note):'')+funds(s)+'</div>'+
         (p.captions&&!final?small('Rook · “You’re clear.”'):'')+
         stack(button(final?'ending':showNext?'next':'book',final?'Step into morning':showNext?'Next · '+cases[id+1][0]:'Choose another heist','right','cta','autofocus')+
@@ -122,15 +123,15 @@ export function menu(a) {
         const min=g.unlock(i),price=g.price(i),flag=1<<i;
         const have=s[L.CREW]&flag,active=have&&!(s[L.TOGGLES]&flag),locked=s[L.TOTAL]<min;
         const label=locked?'After '+number(min):have?active?'On duty':'Resting':price+' years';
-        return button('hire:'+i,'<span><b>'+icon(locked?'lock':active?'check':have?'plus':'watch')+name+'</b>'+label+'</span>'+
-          '<strong>'+skill+'</strong><small>'+detail+'</small>','','hire '+(active?'working':''),
+        return button('hire:'+i,'<span class="sitter">'+portrait(i)+'<span><b>'+name+'</b>'+skill+'</span></span>'+
+          '<small>'+detail+'</small><span class="rate">'+icon(locked?'lock':active?'check':have?'plus':'watch')+label+'</span>','','hire '+(active?'working':''),
           locked||(!have&&s[L.BANK]<price)?'disabled':(have?'aria-pressed="'+!!active+'"':''));
       }).join('');
       return box(close()+head('Backstage','Your company')+funds(s)+
-        small('Give back years to recruit permanent help. Select a hired crew member to let them rest or return to duty.')+
+        small('Spend years to hire permanent help. Select a member to rest them or put them back on duty next loop.')+
         '<div class="grid">'+choices+'</div>'+
-        small('Three years for each first escape. One more for each first garnet. New assignments apply on the next loop. Bare Hands runs without crew perks.')+
-        button('back','Done','check','cta','autofocus'),'wide');
+        small('Earn three years per first escape and one per new garnet or challenge seal. Bare Hands runs without crew perks.')+
+        button('back','Done','check','cta','autofocus'),'wide roster');
     }
     case 'book':{
       const medals=['Cleared','Garnet','Clean','Night Shift','Bare Hands'];
@@ -138,13 +139,15 @@ export function menu(a) {
       const choices=cases.map(([name,person],i)=>{
         const locked=i>s[L.TOTAL],flags=s[L.BADGES+i],best=s[L.BEST+i];
         return button('case:'+i,'<span>'+number(i+1)+' · '+(locked?'Locked':person)+(locked?icon('lock'):'')+'</span>'+
+          (flags?cameo(i,'register'):'')+
           '<strong>'+name+'</strong>'+(locked?small('Free '+cases[i-1][1]):labels(flags)+(best?'<small>Best '+clock(best)+'</small>':'')),'','case '+(i===id?'chosen':''),
           locked?'disabled':'aria-label="'+name+' · '+(flags?medals.filter((_,m)=>flags&(1<<m)).join(', '):'Ready')+'"');
       }).join('');
+      const earned=s.slice(L.BADGES,L.BADGES+L.SCENES).reduce((n,f)=>n+medals.filter((_,i)=>f&(1<<i)).length,0);
       return box(close()+head('The house register','Casebook')+funds(s)+
         (done?tabs('mode',modes,selected):'')+small(conditions[selected])+
         '<div class="grid">'+choices+'</div>'+
-        small('Seals from left to right · Escaped, Garnet, Clean, Night Shift, Bare Hands. A clean run keeps exposure below 69% without assistance.')+
+        small(earned+' / 60 seals · Escaped, Garnet, Clean, Night Shift, Bare Hands. Finish without assistance or exposure above 68% for Clean.')+
         small(done?'Switch modes above to replay any heist.':'Finish the last bow to unlock two challenge productions.')+
         row(button('back','Back','back','cta','autofocus')+(done?button('ending','Epilogue','moon'):'')),'wide');
     }

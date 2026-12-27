@@ -5,6 +5,7 @@ export const links=['','#78e5f2','#feb06f','','#eb9cf8','','','','#ffffc3'];
 export const roman=['','I','II','','III','','','','IV'];
 const brass='#b57640',shadow='#36202a',nearBlack='#100e17',mint='#92f6cb',cream='#ffe6b3';
 export function powers(bits) {return [1,2,4,8].filter(n=>bits&n)}
+export const unlit=(o,s,g)=>!!((o.c&&(s[L.POWER]&o.c)===o.c)||(g.state[L.DUTY]&128&&s[L.LURE]>0));
 export function available(o,s,id) {
   switch(o.kind) {
     case L.GRILLE:return o.a===1?s[L.MASK]>0:!!(s[L.LOOT]&4);
@@ -106,6 +107,7 @@ function stamp(c,bits,current,y,open=false) {
 }
 function switchPad(c,o,s,t,on) {
   const color=links[o.a],mark=o.kind===L.MARK;
+  const delay=(s[L.LATCHES]>>(8*Math.log2(o.a)))&255;
   if(on)bloom(c,0,-11,73,color+'71');
   const y=on?-2:-5;
   poly(c,[-43,1,-36,y-4,36,y-4,43,1],on?color:nearBlack,color,1.65);
@@ -127,6 +129,7 @@ function switchPad(c,o,s,t,on) {
     }
   }
   stamp(c,o.a,s[L.POWER],-86+sin(t*2+o.x)*2);
+  if(delay>0&&delay<120)arc(c,0,-86+sin(t*2+o.x)*2,19,-PI/2,-PI/2+TAU*delay/120,color,2.75);
 }
 function exit(c,o,s,on,t) {
   const color=on?mint:gold;

@@ -37,6 +37,9 @@ const effects = {
   [L.EV_CLEAR]:['silk',.65],
   [L.EV_RELEASE]:['vault',.8,.9]
 };
+effects[L.EV_FETCH]=effects[L.EV_KEY];
+effects[L.EV_SEAL]=effects[L.EV_PAPER];
+effects[L.EV_STONE]=effects[L.EV_GEM];
 const voiceName=id=>'cue-'+String(id).padStart(2,'0');
 export class Score {
   constructor(prefs,caption) {
