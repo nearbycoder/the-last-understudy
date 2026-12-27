@@ -28,7 +28,7 @@ export class Controls {
     });
     document.addEventListener('pointerdown',e=>{
       document.body.classList.remove('navigating');
-      if(e.pointerType==='touch')this.device='tap';
+      this.device='tap';
       if(!app.score.suspended)app.score.unlock();
       const btn=e.target.closest('button[data-hold]');
       if(!btn||app.view!=='live')return;
@@ -134,7 +134,7 @@ export class Controls {
   navItems() {
     return [...this.over.querySelectorAll(nav)].filter(el=>el.getClientRects().length);
   }
-  navigate(dir,pad=false) {
+  navigate(dir) {
     const items=this.navItems(),el=document.activeElement;
     if(!items.length)return;
     const horizontal=dir==='left'||dir==='right',n=(dir==='left'||dir==='up')?-1:1;
@@ -199,7 +199,7 @@ export class Controls {
       else for(const [j,dir] of ['up','down','left','right'].entries()){
         const i=12+j;
         if(tap(i)||down[i]&&now>this.repeatAt){
-          this.navigate(dir,true);this.repeatAt=now+(tap(i)?350:130);break;
+          this.navigate(dir);this.repeatAt=now+(tap(i)?350:130);break;
         }
       }
     }

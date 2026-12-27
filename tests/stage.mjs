@@ -48,6 +48,7 @@ async function pointer(touch) {
   await checkLayout(p);
   await step(325);await f(p,65);
   assert.equal((await scene(p,'live')).switches,1);
+  assert.match(await p.locator('#note').textContent(),/Press Record/);
   await click('record');await f(p,24);
   assert.equal((await state(p)).n,1);
   await click('pause');
@@ -58,6 +59,7 @@ async function pointer(touch) {
   assert.ok(conf.low&&conf.motion);
   await step(826);await f(p,231);
   assert.equal((await state(p)).floor,1);
+  assert.match(await p.locator('#note').textContent(),/Go down/);
   await step(861,1);await f(p,54);
   assert.ok((await state(p)).loot&1);
   await shot(p,touch?'touch-escape':'mouse-escape');
@@ -90,6 +92,7 @@ async function gamepad() {
   const btn=(id,n)=>pad(p,id,n);
   await btn(0);await scene(p,'live');await btn(15,52);
   assert.equal((await state(p)).switches,1);
+  assert.match(await p.locator('#note').textContent(),/Press Y/);
   await btn(3);await f(p,25);
   assert.equal((await state(p)).n,1);
   await btn(9);await scene(p,'pause');await btn(1);await scene(p,'live');
@@ -211,6 +214,7 @@ async function keyboard() {
   await shot(p,'ending');
   await press(p,'Enter');await scene(p,'book');
   await shot(p,'casebook');
+  assert.deepEqual(await p.locator('[data-command^="mode:"]').allTextContents(),['Story','Night Shift','Bare Hands']);
   await cmd(p,'mode:1');await cmd(p,'case:0');await f(p,32);
   assert.match(await p.locator('#note').textContent(),/Move left/);
   await press(p,'Escape');await cmd(p,'guide');

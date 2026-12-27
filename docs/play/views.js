@@ -91,7 +91,7 @@ export function menu(a) {
         if(id===3||id===7)perk='<strong>Room for '+(id===3?'two':'three')+' recorded shadows.</strong>';
       }
       const ratings=s[L.WIN_TAKES];
-      const note=s[L.MODE]?(ratings?modes[s[L.MODE]]+' seal earned':'Practice run · turn off assistance for a seal'):
+      const note=s[L.MODE]?(ratings?modes[s[L.MODE]]+' seal earned'+(s[L.SAFE]?' · Personal best':''):'Practice run · turn off assistance for a seal'):
         [ratings&2?'Garnet recovered':'',ratings&4?'Clean escape':'',s[L.SAFE]?'Personal best':''].filter(Boolean).join(' · ');
       return box('<div class="liberated">'+cameo(id)+'<div><span class="stamp">Contract void</span><span class="eyebrow">'+role(id)+'</span></div></div>'+
         head('Heist '+number(id+1)+' · '+clock(s[L.BEAT]+g.time)+' · '+s[L.RECORDS]+' recording'+(s[L.RECORDS]===1?'':'s'),person+' is free.')+
@@ -160,15 +160,15 @@ export function menu(a) {
       const medals=['Cleared','Garnet','Clean','Night Shift','Bare Hands'];
       const selected=done?a.mode:0;
       const choices=cases.slice(0,L.SCENES).map(([name,person],i)=>{
-        const locked=i>s[L.TOTAL],flags=s[L.BADGES+i],best=s[L.BEST+i];
+        const locked=i>s[L.TOTAL],flags=s[L.BADGES+i],best=s[[L.BEST,L.NIGHT_BEST,L.BARE_BEST][selected]+i];
         return button('case:'+i,'<span>'+number(i+1)+' · '+(locked?'Locked':person)+(locked?icon('lock'):'')+'</span>'+
           (flags?cameo(i,'register'):'')+
           '<strong>'+name+'</strong>'+(locked?small('Free '+cases[i-1][1]):labels(flags)+(best?'<small>Best '+clock(best)+'</small>':'')),'','case '+(i===id?'chosen':''),
-          locked?'disabled':'aria-label="'+name+' · '+(flags?medals.filter((_,m)=>flags&(1<<m)).join(', '):'Ready')+'"');
+          locked?'disabled':'aria-description="'+(flags?medals.filter((_,m)=>flags&(1<<m)).join(', '):'Ready')+'"');
       }).join('');
       const earned=s.slice(L.BADGES,L.BADGES+L.SCENES).reduce((n,f)=>n+medals.filter((_,i)=>f&(1<<i)).length,0);
       return box(close()+head('The house register','Casebook')+funds(s)+
-        (done?tabs('mode',modes,selected):'')+small(conditions[selected])+
+        (done?tabs('mode',modes.slice(0,L.GUEST),selected):'')+small(conditions[selected])+
         '<div class="grid">'+choices+'</div>'+
         small(earned+' / 60 seals · Escaped, Garnet, Clean, Night Shift, Bare Hands. Finish without assistance or exposure above 68% for Clean.')+
         small(done?'Switch modes above to replay any heist.':'Finish the last bow to unlock two challenge productions.')+

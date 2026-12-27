@@ -31,6 +31,7 @@ async function playbill(){
   await click('#overture');
   await p.waitForFunction(()=>document.querySelector('#orchestra').currentTime>.1);
   assert.equal(await p.locator('#overture').getAttribute('aria-pressed'),'true');
+  await p.locator('video').evaluate(v=>v.textTracks[0].mode='disabled');
   await click('[data-open=trailer]');
   await p.waitForFunction(()=>{
     const v=document.querySelector('video');
@@ -46,6 +47,11 @@ async function playbill(){
   await shot(p,'bill-trailer');
   await key('Escape');await p.waitForFunction(()=>document.querySelector('video').paused);
   assert.equal(await p.evaluate(()=>document.activeElement.dataset.open),'trailer');
+  await p.locator('video').evaluate(v=>v.textTracks[0].mode='disabled');
+  await click('[data-open=trailer]');
+  await p.waitForFunction(()=>!document.querySelector('video').paused&&document.querySelector('video').currentTime>.1);
+  assert.equal(await p.locator('video').evaluate(v=>v.textTracks[0].mode),'disabled');
+  await key('Escape');
   await click('[data-plate="1"]');await key('ArrowRight');await matches('#tableau',/Slate/);
   await click('#zoom');await key('ArrowRight');
   await p.locator('#bigger').evaluate(el=>el.decode());

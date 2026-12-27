@@ -14,19 +14,21 @@
 </head>
 <body data-screen="loading">
 <main id="game" aria-label="The Last Understudy">
+  <h1 id="game-name" class="sr-only">The Last Understudy</h1>
   <div id="room" hidden>
     <header class="hud">
       <div class="heading">
         <span id="case-no" class="eyebrow"></span>
         <h2 id="case-title"></h2>
       </div>
-      <button id="clock" data-command="wait" title="Wait for your shadows (H)" aria-label="Start the clock and wait">
-        <span class="time-name"><i data-icon="watch"></i><b id="time">16.0</b><em>sec</em></span>
+      <button id="clock" data-command="wait" title="Wait for your shadows (H)">
+        <span class="time-name"><i data-icon="watch"></i><b id="time">16.0</b> <em>sec</em></span>
+        <span class="sr-only">remaining. Start the clock and wait.</span>
         <span class="track"><span id="sand"></span><span id="notches"></span></span>
-        <span id="slots" aria-label="Recorded takes"></span>
+        <span id="slots" role="img" aria-label="Recorded takes"></span>
       </button>
       <div class="satchel">
-        <span id="inventory" aria-label="Items"></span>
+        <span id="inventory" role="img" aria-label="Empty inventory"></span>
         <button class="square" data-command="mute" title="Toggle sound (M)" aria-label="Mute sound"></button>
         <button class="square" data-command="pause" title="Pause (Esc)" aria-label="Pause game"><i data-icon="pause"></i></button>
       </div>

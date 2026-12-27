@@ -1,5 +1,5 @@
 import * as L from './layout.js';
-import {cases,number,secs} from './program.js';
+import {cases,secs} from './program.js';
 import {powers,roman,links,available,collected,unlit} from './fixtures.js';
 import {rect,line,diamond,dot,foot,ice,gold,leaf,red,green} from './ink.js';
 
@@ -12,12 +12,14 @@ const names={
 };
 export function directions(g,s,device) {
   const o=g.object(s[L.NEAR]),n=g.count;
-  const use=device==='pad'?'A':device==='tap'?'Use':'Space';
+  const stairs=o?.kind===L.STAIRS||o?.kind===L.LIFT;
+  const verb=stairs?(o.a>o.f?'Go up':'Go down'):names[o?.kind]||'Use';
+  const use=device==='pad'?'A':device==='tap'?verb:'Space';
   const rec=device==='pad'?'Y':device==='tap'?'Record':'R';
   const dash=device==='pad'?'X':device==='tap'?'Dash':'Shift';
   const find=type=>g.objects.find(o=>o.kind===type)?.k||0;
   const taken=s[L.LOOT]&1;
-  const out=[o?names[o.kind]:'Use',cases[g.id][3],0];
+  const out=[verb,cases[g.id][3],0];
   const say=(hint,focus=0,verb='Use')=>[verb,hint,focus];
   if(s[L.HIDE])return say('Hidden. Wait for a clear path, then move to slip out.',0,'Leave');
   if(s[L.TRAVEL])return say(g.object(s[L.RIDE])?.kind===L.LIFT?'Riding the lift…':'Taking the stairs…',0,'Moving');
@@ -56,11 +58,11 @@ export function directions(g,s,device) {
       case L.GRILLE:return say(o.a===1?'A gold costume opens this grille.':'Find the brass key to open this grille.',find(o.a===1?L.COSTUME:L.KEY),name);
       case L.PLATE:return taken?say('Reach the exit.',find(L.EXIT)):say('Switch '+signal(o.a)+' · edit a take to replace an existing shadow.',0,'Recast');
       case L.MARK:if(!taken)return say('Press '+use+' to bow on mark '+signal(o.a)+'.',0,name);break;
-      case L.GATE:return say('Needs '+signal(o.a&~s[L.POWER])+'. Record a shadow on each matching mark.',0,name);
+      case L.GATE:return say('Needs '+signal(o.a&~s[L.POWER])+'. Record a shadow on each matching '+(g.id===11?'bow mark.':'switch.'),0,name);
       case L.LIFT:if(!available(o,s,g.id))return say('Lift power · waiting for switch '+signal(o.b&~s[L.POWER])+'.',0,'Wait');
       // Both a powered lift and stairs use the landing's direction.
       case L.STAIRS:return say('Press '+use+' to go '+(o.a>o.f?'up':'down')+(o.kind===L.STAIRS?' the stairs.':' in the lift.'),0,o.a>o.f?'Go up':'Go down');
-      case L.EXIT:return taken?say('Use '+use+' to leave with the contract.',0,name):say(g.id===11?'Four bows must overlap before you can escape.':'Steal the sealed contract before leaving.',find(L.CONTRACT),'Locked');
+      case L.EXIT:return taken?say('Press '+use+' to leave with the contract.',0,name):say(g.id===11?'Four bows must overlap before you can escape.':'Steal the sealed contract before leaving.',find(L.CONTRACT),'Locked');
     }
   }
   if(g.id===0){

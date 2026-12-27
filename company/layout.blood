@@ -88,6 +88,10 @@ const DUTY: u64 = 118
 const MEMBERS: i32 = 11
 const MAP: u64 = 128
 const SIZE: u64 = 7
+// Reserve the end of the map bank for the two challenge scorecards.
+// Story and guest times stay in BEST. The frame and reel offsets never move.
+const NIGHT_BEST: u64 = 352
+const BARE_BEST: u64 = 364
 const HISTORY: u64 = 384
 const GHOST: u64 = 121400
 const STRIDE: u64 = 10

@@ -4,7 +4,7 @@ import test from 'node:test';
 import {Theatre} from '../docs/play/engine.js';
 import * as L from '../docs/play/layout.js';
 import {routes,perform,guestRoute} from './routes.mjs';
-import {routeFor} from './trials.mjs';
+import {routeFor,cleanGarnet} from './trials.mjs';
 
 const module=new WebAssembly.Module(readFileSync(new URL('../docs/play/game.wasm',import.meta.url)));
 function fresh(){
@@ -114,6 +114,7 @@ test('all 36 routes from fresh memory, no state injection or hires, bow and stre
     assert.equal(g.call('cut',0),0);
     assert.ok(g.state[L.LOOT]&1);
     assert.ok(g.state[L.BADGES+id]&[1,8,16][mode]);
+    assert.equal(g.state[[L.BEST,L.NIGHT_BEST,L.BARE_BEST][mode]+id],g.time+g.state[L.BEAT]);
     assert.equal(g.state[L.CREW],0);
   }
   assert.equal(g.state[L.BANK],36+24);
@@ -153,6 +154,29 @@ test('hired shadows collect on the recorded tick, even when the player is elsewh
   for(let i=0;i<s[L.LENGTHS];i++)g.tick(0,L.WAIT);
   assert.equal(s[L.LOOT],4);
   assert.equal(s[L.EVENT],L.EV_FETCH);
+});
+
+test('one save can earn every seal, all twelve clean garnets, and every hire',()=>{
+  const g=fresh(),s=g.state;
+  for(let mode=0;mode<3;mode++)for(let i=0;i<L.SCENES;i++){
+    assert.ok(g.begin(i,mode));
+    perform(g,routeFor(i,mode));
+  }
+  for(let i=0;i<L.MEMBERS;i++)assert.ok(g.call('hire',i));
+  for(let id=0;id<L.SCENES;id++){
+    assert.ok(g.begin(id));
+    perform(g,cleanGarnet(id));
+    assert.equal(s[L.WIN_TAKES],7);
+    assert.equal(s[L.BADGES+id],31);
+    assert.equal(s[L.AWARD],1);
+  }
+  assert.equal(s[L.EARNED],72);assert.equal(s[L.BANK],18);
+  const copy=fresh();
+  assert.ok(copy.restore(g.snapshot()));
+  for(let id=0;id<L.SCENES;id++)for(const offset of [L.BEST,L.NIGHT_BEST,L.BARE_BEST]){
+    assert.ok(s[offset+id]>0);
+    assert.equal(copy.state[offset+id],s[offset+id]);
+  }
 });
 
 test('a change to the call sheet takes effect on reset, the last bow still requires four actors',()=>{

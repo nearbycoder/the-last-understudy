@@ -108,7 +108,8 @@ export class Theatre {
           s.length!==L.HISTORY+(s[L.T]+1)*L.FRAME ||
           s[L.TOTAL]<0 || s[L.TOTAL]>L.SCENES || s[L.SCENE]<0 || s[L.SCENE]>L.SCENES ||
           (s[L.SCENE]===L.SCENES)!==(s[L.MODE]===L.GUEST) ||
-          s[L.NOBJ]<1 || s[L.NOBJ]>36 || s[L.CAPACITY]<reels.length || s[L.CAPACITY]>3 ||
+          s[L.MODE]<0 || s[L.MODE]>L.GUEST || s[L.NOBJ]<1 || s[L.NOBJ]>(L.NIGHT_BEST-L.MAP)/L.SIZE ||
+          s[L.CAPACITY]<reels.length || s[L.CAPACITY]>3 ||
           s[L.STATUS]<0 || s[L.STATUS]>3 || s[L.LIMIT]>L.MAX_TICKS || s[L.LIMIT]<=0) return false;
       if (!reels.every((r,i)=>r.length===(s[L.LENGTHS+i]+1)*L.STRIDE &&
           r.length<=L.REEL && r.length>0 && checksum(r)===check[i+1])) return false;

@@ -8,6 +8,15 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const music=$('#orchestra'),whisper=$('#cue'),trailer=$('video');
 const overture=$('#overture');
 let step=0,lastDialog=null,noticeTimer;
+// Some browsers ignore the default attribute. Set it once, then leave
+// subtitle selection to the viewer, including when the trailer is replayed.
+trailer.addEventListener('playing',()=>{
+  const tracks=Array.from(trailer.textTracks);
+  if(!tracks.some(t=>t.mode==='showing')){
+    const en=tracks.find(t=>t.language==='en'&&t.kind==='captions');
+    if(en)en.mode='showing';
+  }
+},{once:true});
 icons();
 all('[data-mark]').forEach(el=>el.innerHTML=mark);
 

@@ -2,7 +2,7 @@ import * as L from './layout.js';
 import {loadGame,SAVE,GUEST_SAVE,PREFS} from './engine.js';
 import {Stage} from './stage.js';
 import {Morning} from './dawn.js';
-import {cues,Score} from './sound.js';
+import {Score} from './sound.js';
 import {Controls,pads} from './input.js';
 import {menu} from './views.js';
 import {cases,company,number,secs,modes,motionNames,years} from './program.js';
@@ -27,7 +27,11 @@ class Production {
     this.g=g;
     this.guest=new URLSearchParams(location.search).get('house')==='ghost-light';
     this.saveKey=this.guest?GUEST_SAVE:SAVE;
-    if(this.guest)document.title='The Ghost Light · A guest performance';
+    if(this.guest){
+      document.title='The Ghost Light · A guest performance';
+      $('game').setAttribute('aria-label','The Ghost Light');
+      set('game-name','The Ghost Light');
+    }
     this.view='loading';
     this.paths=[];this.mode=0;this.hasSave=false;this.storage=true;
     this.prefs=defaultPrefs();
@@ -130,6 +134,7 @@ class Production {
     this.view=view;
     this.dirty=true;
     document.body.dataset.screen=view;
+    $('game-name').hidden=view==='title';
     $('room').hidden=view==='title'||!this.hasSave||!this.stage.back||this.paths.includes('title')&&view!=='live';
     $('room').inert=view!=='live';
     $('over').scrollTop=0;
@@ -314,7 +319,7 @@ class Production {
     if(cmd==='assist'||['low','captions','voice','reduce','contrast','brocade'].includes(cmd)) {
       if(cmd==='assist'){
         p.assist=(p.assist+1)%3;
-        if(g.status===L.LIVE)g.call('assist',p.assist);
+        if(g.status!==L.CLEAR)g.call('assist',p.assist);
       }else p[cmd]=!p[cmd];
       if(cmd==='low'&&this.hasSave)this.stage.prepare(g,p);
       if(cmd==='captions')$('caption').hidden=!p.captions||this.elapsed>this.captionEnd;
@@ -322,15 +327,17 @@ class Production {
     }
   }
   controlsBar() {
-    const device=this.controls.device;
+    // Pointer and keyboard share one set of buttons. Replacing a pressed
+    // button on a hybrid laptop would release its pointer capture.
+    const device=this.controls.device==='pad'?'pad':'keys';
     if(this.scheme===device)return;
     this.scheme=device;
     $('keys').innerHTML=keySpec.map(([cmd,name,hot,ico])=>{
       const hold=['left','right','quiet'].includes(cmd);
-      const text=cmd==='left'||cmd==='right'?'':'<span id="key-'+cmd+'">'+name+'</span>';
+      const text=cmd==='left'||cmd==='right'?'<span class="sr-only">'+name+'</span>':'<span id="key-'+cmd+'">'+name+'</span>';
       return '<button class="'+cmd+'" '+(hold?'data-hold':'data-command')+'="'+cmd+
-        '" aria-label="'+name+'" title="'+name+' ('+hot+')">'+icon(ico)+text+
-        '<kbd>'+(device==='pad'?pads[cmd]:hot)+'</kbd></button>';
+        '" aria-keyshortcuts="'+hot+'" title="'+name+' ('+(device==='pad'?pads[cmd]:hot)+')">'+icon(ico)+text+
+        ' <kbd>'+(device==='pad'?pads[cmd]:hot)+'</kbd></button>';
     }).join('');
   }
   hud(s) {
@@ -364,16 +371,16 @@ class Production {
     set('mission',taken?'Escape through EXIT':g.id===11?'Four simultaneous bows':this.guest?'Free Rook':'Steal the contract');
     html('inventory',icon('page',taken?'':'inactive')+icon('diamond',s[L.LOOT]&2?'':'inactive')+
       (s[L.LOOT]&4?icon('lock'):'')+(s[L.MASK]?icon('mask'):''));
+    const items=[taken&&'contract',s[L.LOOT]&2&&'garnet',s[L.LOOT]&4&&'key',s[L.MASK]&&'mask'].filter(Boolean);
+    const inventory=items.length?'Carrying '+items.join(', '):'Empty inventory';
+    if($('inventory').getAttribute('aria-label')!==inventory)$('inventory').setAttribute('aria-label',inventory);
     const [verb,note,point]=directions(g,s,this.controls.device);
     this.focus=point;
     set('note',note);
     set('key-use',verb);
-    const use=document.querySelector('#keys .use');
-    use.setAttribute('aria-label',verb);
     const record=document.querySelector('#keys .record');
     record.classList.toggle('ready',!!s[L.HOLD]&&!taken);
     set('key-record',g.count===meta[L.CAPACITY]?'Recast':'Record');
-    record.setAttribute('aria-label',g.count===meta[L.CAPACITY]?'Recast':'Record');
     const dash=document.querySelector('#keys .dash');
     dash.disabled=meta[L.MODE]===2;
     dash.style.setProperty('--charge',Math.max(0,100*(1-s[L.REST]/(active&8?46:82)))+'%');

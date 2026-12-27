@@ -84,6 +84,6 @@ export const assists=[
 ];
 export const titleAt=i=>cases[i][0];
 export const number=n=>String(n).padStart(2,'0');
-export const clock=t=>Math.floor(t/3600)+':'+number(Math.floor((t/60)%60));
+export const clock=t=>Math.floor(t/3600)+':'+number(Math.floor((t/60)%60))+'.'+number(Math.floor((t%60)*100/60));
 export const secs=t=>(Math.max(0,t)/60).toFixed(1);
 export const role=id=>cases[id][1]+', '+cases[id][2];
