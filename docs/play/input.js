@@ -27,6 +27,7 @@ export class Controls {
       if(name)this.held.delete(name);
     });
     document.addEventListener('pointerdown',e=>{
+      document.body.classList.remove('navigating');
       if(e.pointerType==='touch')this.device='tap';
       if(!app.score.suspended)app.score.unlock();
       const btn=e.target.closest('button[data-hold]');
@@ -76,6 +77,10 @@ export class Controls {
     this.app.score.pause(true);
   }
   trigger(cmd) {
+    const {g,view}=this.app;
+    if(view==='live'&&cmd==='use'&&g.state[L.HOLD]&&!(g.state[L.LOOT]&1)){
+      this.app.command('record');return;
+    }
     if(this.app.view==='live'&&map[cmd]){
       this.pending|=map[cmd];
       if(cmd!=='dash')this.target=null;
@@ -86,6 +91,7 @@ export class Controls {
     const a=this.app,code=e.code;
     if(a.view==='loading')return;
     this.device='keys';
+    document.body.classList.add('navigating');
     if(a.view==='live'){
       if(code==='Tab')return;
       if((code==='Space'||code==='Enter')&&document.activeElement.matches('#room button:focus-visible')&&
@@ -116,8 +122,14 @@ export class Controls {
     }
   }
   focus(preferred) {
-    const el=this.over.querySelector(preferred||'[autofocus]')||this.over.querySelector(nav);
-    if(el)el.focus({preventScroll:true});
+    let el=this.over.querySelector(preferred||'[autofocus]')||this.over.querySelector(nav);
+    if(!el)return;
+    // When the ticket is taller than the screen, start with an action
+    // the player can see. Preserve their place when a setting changes.
+    if(!preferred&&el.getBoundingClientRect().bottom>innerHeight){
+      el=this.navItems().find(node=>!node.classList.contains('dismiss')&&node.getBoundingClientRect().bottom<=innerHeight)||this.navItems()[0]||el;
+    }
+    el.focus({preventScroll:true});
   }
   navItems() {
     return [...this.over.querySelectorAll(nav)].filter(el=>el.getClientRects().length);
@@ -163,7 +175,10 @@ export class Controls {
     down[14] ||= p.axes[0]<-.42; down[15] ||= p.axes[0]>.42;
     down[12] ||= p.axes[1]<-.6; down[13] ||= p.axes[1]>.6;
     const tap=i=>down[i]&&!this.lastPad[i];
-    if(down.some(Boolean))this.device='pad';
+    if(down.some(Boolean)){
+      this.device='pad';
+      document.body.classList.add('navigating');
+    }
     if(this.app.view==='live'){
       this.padHeld={left:down[14],right:down[15],quiet:pressed(6)};
       if(down[14]||down[15])this.target=null;

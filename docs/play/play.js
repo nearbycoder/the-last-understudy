@@ -28,13 +28,14 @@ class Production {
     this.prefs=defaultPrefs();
     this.elapsed=0;this.last=0;this.acc=0;this.lastPaint=0;this.lastSave=0;
     this.stage=new Stage($('stage'));
+    this.stage.redraw=()=>this.draw();
     this.score=new Score(this.prefs,(...args)=>this.say(...args));
     this.controls=new Controls(this);
     this.focus=0;this.dirty=true;this.swap=0;this.next=null;
     this.load();
     this.appearance();
     this.show('title');
-    addEventListener('resize',()=>{this.dirty=true;this.measure()});
+    addEventListener('resize',()=>{this.measure();this.draw()});
     addEventListener('fullscreenchange',()=>{if(this.view==='settings')this.refresh('full')});
     document.addEventListener('keydown',e=>{if(e.code==='Tab')this.controls.tabbed=true});
     requestAnimationFrame(this.loop);
@@ -85,10 +86,10 @@ class Production {
     this.score.refresh();
   }
   refresh(cmd='') {
-    const top=$('over').scrollTop;
+    const top=cmd?$('over').scrollTop:0;
     $('over').innerHTML=menu(this);
-    this.controls.focus(cmd?'[data-command="'+cmd+'"]':undefined);
     $('over').scrollTop=top;
+    this.controls.focus(cmd?'[data-command="'+cmd+'"]':undefined);
     this.measure();
   }
   measure(){
@@ -108,13 +109,14 @@ class Production {
     this.view=view;
     this.dirty=true;
     document.body.dataset.screen=view;
-    $('room').hidden=view==='title'||!this.hasSave;
+    $('room').hidden=view==='title'||!this.hasSave||!this.stage.back||this.paths.includes('title')&&view!=='live';
     $('room').inert=view!=='live';
     $('over').scrollTop=0;
     this.acc=0;
     this.last=performance.now();
     if(view==='live'){
       this.paths=[];
+      $('quiet').hidden=true;
       $('over').replaceChildren();
       document.activeElement?.blur();
       this.stage.resize();
@@ -355,8 +357,8 @@ class Production {
     if(event===L.EV_BLOCK)this.toast('Still locked · check the matching symbol');
     if(event===L.EV_SAVE)this.toast('Gus sent a body double. Slip away!');
     if(event===L.EV_RELEASE)this.toast('All four bows · the last lock is open',2900);
-    if(event===L.EV_PAPER)this.toast((!(input&L.ACTION)?'Nell · ':'')+'Contract stolen');
-    if(event===L.EV_KEY)this.toast((!(input&L.ACTION)?'Nell · ':'')+'Vault key secured');
+    if(event===L.EV_PAPER)this.toast((!(input&L.ACTION)?'Sylvie · ':'')+'Contract stolen');
+    if(event===L.EV_KEY)this.toast((!(input&L.ACTION)?'Sylvie · ':'')+'Vault key secured');
     if(event===L.EV_GEM)this.toast('Garnet secured · escape to keep it');
     if(event===L.EV_BELL)this.toast((s[L.T]===72&&s[L.USE]===0?'Mirelle · ':'')+'Watch distracted');
     if(event===L.EV_MASK)this.toast('Costume on · a dash will tear it');
@@ -366,7 +368,7 @@ class Production {
     if(g.status!==L.LIVE) {
       this.hud(s);this.draw();
       this.show(g.status===L.CLEAR?'win':'loss');
-      if(g.status===L.CLEAR&&g.id!==11)this.score.cue(10);
+      if(g.status===L.CLEAR&&(g.id!==11||s[L.MODE]))this.score.cue(10,false);
     }
   }
   draw() {

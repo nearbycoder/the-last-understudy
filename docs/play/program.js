@@ -1,10 +1,10 @@
 // A contract ends when its owner makes it out of the building. The first
 // clause is the field note, the second the optional route hint in the folio.
 export const cases=[
-  ['Stage Door','Nell','the dresser',
+  ['Stage Door','Sylvie','the dresser',
     'The house takes a year from every performer at each encore. Take the contracts back.',
     'Stand on the blue switch and record a take. Your understudy will stay there. Run through, climb the stairs, lift the contract and use the exit.',
-    'Nell unpicks the name from her uniform. Under the last stitch she finds three birthdays.'],
+    'Sylvie unpicks the name from her uniform. Under the last stitch she finds three birthdays.'],
   ['The Night Porter','Silas','the percussionist',
     'Ring the brass bell. The watchman will turn away. Cross the moving beam in a dash.',
     'Ring the bell on the lower landing. Slip right for the contract and go up. Wait to the right of the beam until it moves toward you, then dash left.',
@@ -52,7 +52,7 @@ export const cases=[
 ];
 
 export const company=[
-  ['Nell','Quick hands','Sweeps up contracts, keys and garnets as you pass them.','Pickups'],
+  ['Sylvie','Quick hands','Sweeps up contracts, keys and garnets as you pass them.','Pickups'],
   ['Silas','Borrowed bars','Adds five seconds to every take.','+5 sec'],
   ['Iris','Gilded thread','Extends disguises from just under six to nine seconds.','Masks'],
   ['Lou','Soft landing','Cuts dash recovery from 1.37 to 0.77 seconds.','Dash'],

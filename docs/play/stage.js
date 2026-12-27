@@ -128,8 +128,8 @@ function actor(c,game,s,ghost,t,staticTime,alpha=1,trail=false) {
       rect(c,x-23,yy-11,46,5,ink);rect(c,x-22,yy-10,44*amount,3,mask?leaf:red);
     }
     if(hide){
-      oval(c,x,y-48,15,8,'#161520',cream,1.5);
-      line(c,cream,2.7,x-12,y-37,x+13,y-60);
+      oval(c,x,y-48,15,8,'#161520',paper,1.5);
+      line(c,paper,2.7,x-12,y-37,x+13,y-60);
     }
   }
 }
@@ -140,7 +140,9 @@ export class Stage {
     this.c=canvas.getContext('2d',{alpha:false});
     this.cam=0;this.target=null;this.pendingJump=true;
     this.events=[];this.shutters=new Map();
-    this.observer=new ResizeObserver(()=>this.resize());
+    // Changing the backing buffer clears it. Repaint inside the observer so
+    // rotation never presents one blank frame, even at low frame rates.
+    this.observer=new ResizeObserver(()=>{if(this.resize())this.redraw?.()});
     this.observer.observe(canvas);
     const rand=rng(1918);
     this.motes=Array.from({length:400},()=>({x:rand()*520-260,y:rand()*265-72,o:.45+rand()*1.4,a:rand()}));
@@ -160,7 +162,8 @@ export class Stage {
     if(!w||!h)return;
     const density=Math.min(this.low?1:2,devicePixelRatio||1,2520/w);
     const rw=Math.round(w*density),rh=Math.round(h*density);
-    if(this.canvas.width!==rw||this.canvas.height!==rh){
+    const changed=this.canvas.width!==rw||this.canvas.height!==rh;
+    if(changed){
       this.canvas.width=rw;
       this.canvas.height=rh;
     }
@@ -170,6 +173,7 @@ export class Stage {
     this.border=[(this.canvas.width-this.width*this.zoom)/2,(this.canvas.height-600*this.zoom)/2];
     this.cam=clamp(this.cam,0,1200-this.width);
     this.pendingJump=true;
+    return changed;
   }
   prepare(g,settings={}) {
     this.game=g;this.low=settings.low;this.reduce=settings.reduce;

@@ -57,7 +57,8 @@ export function menu(a) {
         '<p>'+(caught?(s[s[L.DANGER]]===L.SPOT?'Wait for the beam to move toward you, then dash through it.':'Break the sightline. Try a costume, a bell or a curtain recess.'):'Record a helper or change your route. Rehearsal mode gives you more time.')+'</p>'+
         stack(button('retry','Retry loop','retry','cta','autofocus')+button('edit','Scrub back or recast','edit')+
         row(button('guide','Hint','help')+button('settings','Assistance','settings'))+
-        button('home','Title screen','back','plain'))+small('Your saved shadows are still on the job.'));
+        button('home','Title screen','back','plain'))+small('Your saved shadows are still on the job.')+
+        (p.captions&&a.score.said.has(9)?small('Rook · “Once more, from the top.”'):''));
     }
     case 'win': {
       const amount=s[L.AWARD];
@@ -65,7 +66,7 @@ export function menu(a) {
       const showNext=s[L.MODE]===0&&id!==11;
       let perk='';
       if(amount>0){
-        if(id===0)perk='<strong>Nell can now collect loot for you.</strong>';
+        if(id===0)perk='<strong>Sylvie can now collect loot for you.</strong>';
         if(id===3||id===7)perk='<strong>Room for '+(id===3?'two':'three')+' recorded shadows.</strong>';
       }
       const ratings=s[L.WIN_TAKES];
@@ -76,15 +77,15 @@ export function menu(a) {
         '<p class="line">'+after+'</p>'+
         '<div class="callout">'+(amount?'<h3>+'+amount+' liberated years</h3>':'')+perk+
         (note?small(note):'')+funds(s)+'</div>'+
-        (p.captions&&p.voice&&!final?small('Rook · “You’re clear.”'):'')+
+        (p.captions&&!final?small('Rook · “You’re clear.”'):'')+
         stack(button(final?'ending':showNext?'next':'book',final?'Step into morning':showNext?'Next · '+cases[id+1][0]:'Choose another heist','right','cta','autofocus')+
         row(team+button('again','Replay heist','retry')))+button('home','Title screen','','plain'));
     }
     case 'ending':
       return box(mark+head('The last bow · Dawn','No more encores.')+
         '<p class="line">The first tram of the morning passes the stage door. Twelve people are late for it.</p>'+
-        '<p>In the street, Nell laughs. You all run for the next one. For once, the clock is allowed to keep going.</p>'+
-        (p.captions&&p.voice?small('Rook · “Listen. It’s morning.”'):'')+ornament()+funds(s)+
+        '<p>In the street, Sylvie laughs. You all run for the next one. For once, the clock is allowed to keep going.</p>'+
+        (p.captions?small('Rook · “Listen. It’s morning.”'):'')+ornament()+funds(s)+
         '<p><b>Night Shift</b> and <b>Bare Hands</b> are open. Revisit any heist in the casebook to earn both seals.</p>'+
         stack(button('book','Open the casebook','moon','cta','autofocus')+row(team+button('home','Title screen','back')))+
         small('A game by nearbycoder · Music and voices made with OpenAI Sound')+link(source,'Source & credits','code'),'ending');
@@ -102,7 +103,8 @@ export function menu(a) {
         '</section>'+row(button('back','Done','check','cta','autofocus'))+
         small('Assistance preserves rescues, years and unlocks. Standard rules are required for records and seals.'));
     case 'guide':{
-      const goal=hasSave?'<details'+(a.previous==='loss'?' open':'')+'><summary>Route hint · '+title+'</summary><p>'+hint+'</p></details>':'';
+      const route=s[L.MODE]===1?hint.replace(/\bleft\b|\bright\b/g,d=>d==='left'?'right':'left'):hint;
+      const goal=hasSave?'<details'+(a.previous==='loss'?' open':'')+'><summary>Route hint · '+title+'</summary><p>'+route+'</p></details>':'';
       const item=(ico,name,text)=>'<section><h3>'+icon(ico)+name+'</h3><p>'+text+'</p></section>';
       return box(close()+head('The lookout’s notes','Field guide')+
         '<div class="guide">'+

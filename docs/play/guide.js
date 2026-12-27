@@ -20,9 +20,11 @@ export function directions(g,s,device) {
   const out=[o?names[o.kind]:'Use',cases[g.id][3],0];
   const say=(hint,focus=0,verb='Use')=>[verb,hint,focus];
   if(s[L.HIDE])return say('Hidden. Wait for a clear path, then move to slip out.',0,'Leave');
-  if(s[L.TRAVEL])return say(s[s[L.RIDE]]===L.LIFT?'Riding the lift…':'Taking the stairs…',0,'Moving');
-  if(s[L.BOW]&&!taken)return say('Keep this bow. Press '+rec+' to leave a shadow here.',0,'Bow');
-  if(s[L.HOLD]&&s[L.SCENE]!==11&&n<g.state[L.CAPACITY])return say('Switch '+signal(s[L.HOLD])+' is down. Press '+rec+' to leave a shadow here.',0,'Hold');
+  if(s[L.TRAVEL])return say(g.object(s[L.RIDE])?.kind===L.LIFT?'Riding the lift…':'Taking the stairs…',0,'Moving');
+  if(s[L.BOW]&&!taken)return n>=g.state[L.CAPACITY]?
+    say('Stay in the bow until all four marks light up.',0,'Recast'):
+    say('Keep this bow. Press '+rec+' to leave a shadow here.',0,'Cast');
+  if(s[L.HOLD]&&g.id!==11&&!taken&&n<g.state[L.CAPACITY])return say('Switch '+signal(s[L.HOLD])+' is down. Press '+rec+' to leave a shadow here.',0,'Cast');
   if(s[L.DANGER]&&!s[L.ASSIST])return say('Exposed! Dash through with '+dash+' or get into cover.',0,out[0]);
   if(o) {
     const name=out[0];
@@ -36,7 +38,7 @@ export function directions(g,s,device) {
       case L.CRANK:return say('Rotate the scenery with '+use+' to open a path.',0,name);
       case L.SCREEN:return say('The painted flat blocks the way. Turn its brass wheel.',find(L.CRANK),name);
       case L.GRILLE:return say(o.a===1?'A gold costume opens this grille.':'Find the brass key to open this grille.',find(o.a===1?L.COSTUME:L.KEY),name);
-      case L.PLATE:return say('Switch '+signal(o.a)+' · edit a take to replace an existing shadow.',0,'Hold');
+      case L.PLATE:return taken?say('Reach the exit.',find(L.EXIT)):say('Switch '+signal(o.a)+' · edit a take to replace an existing shadow.',0,'Recast');
       case L.MARK:if(!taken)return say('Press '+use+' to bow on mark '+signal(o.a)+'.',0,name);break;
       case L.GATE:return say('Needs '+signal(o.a&~s[L.POWER])+'. Record a shadow on each matching mark.',0,name);
       case L.LIFT:if(!available(o,s,g.id))return say('Lift power · waiting for switch '+signal(o.b&~s[L.POWER])+'.',0,'Wait');
@@ -46,8 +48,9 @@ export function directions(g,s,device) {
     }
   }
   if(g.id===0){
-    if(!n)return say('Move right to switch I. '+(device==='pad'?'Use the left stick.':device==='tap'?'Tap the blue diamond.':'Hold → or D, or tap the blue diamond.'),find(L.PLATE));
-    if(s[L.FLOOR]===0)return say('Your shadow repeats the take. Go right through the gate and climb the stairs.',find(L.STAIRS));
+    const reverse=g.state[L.MODE]===1;
+    if(!n)return say('Move '+(reverse?'left':'right')+' to switch I. '+(device==='pad'?'Use the left stick.':device==='tap'?'Tap the blue diamond.':'Hold '+(reverse?'← or A':'→ or D')+', or tap the blue diamond.'),find(L.PLATE));
+    if(s[L.FLOOR]===0)return say('Your shadow repeats the take. Go through the gate and climb the stairs.',find(L.STAIRS));
     if(!taken)return say('Take the contract from the gold lectern.',find(L.CONTRACT));
   }
   if(taken)return say('Contract in hand. Reach the exit.',find(L.EXIT));
