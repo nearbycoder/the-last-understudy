@@ -11,6 +11,7 @@ const box=(html,classes='')=>'<section class="ticket '+classes+'">'+html+'</sect
 const row=html=>'<div class="row">'+html+'</div>';
 const stack=html=>'<div class="stack">'+html+'</div>';
 const small=txt=>'<p class="sub">'+txt+'</p>';
+const subtitle=txt=>'<p class="sub" aria-live="polite" id="line">Rook · “'+txt+'”</p>';
 const link=(href,txt,ico)=>'<a class="quiet-link" target="_blank" rel="noopener" href="'+href+'">'+icon(ico)+' '+txt+'</a>';
 const yn=x=>x?'On':'Off';
 const actions=(name,value,txt)=>button(name,'<span>'+txt+'</span><strong>'+value+' '+icon('right')+'</strong>','','option');
@@ -67,7 +68,7 @@ export function menu(a) {
         stack(button('retry','Retry loop','retry','cta','autofocus')+button('edit','Scrub back or recast','edit')+
         row(button('guide','Hint','help')+button('settings','Assistance','settings'))+
         button('home','Title screen','back','plain'))+small('Your saved shadows are still on the job.')+
-        (p.captions&&a.score.said.has(9)?small('Rook · “Once more, from the top.”'):''));
+        (p.captions&&a.score.said.has(9)?subtitle('Once more, from the top.'):''));
     }
     case 'win': {
       if(guest) {
@@ -76,7 +77,7 @@ export function menu(a) {
           '<p class="line">'+after+'</p>'+
           '<div class="callout"><strong>The gold scarf is yours.</strong><p>Wear it in either game. Change it in Settings.</p>'+
           small(['Escaped',medals&2?'Garnet':'',medals&4?'Clean':'',s[L.BEST+id]?'Best '+clock(s[L.BEST+id]):''].filter(Boolean).join(' · '))+'</div>'+
-          (p.captions?small('Rook · “You’re clear.”'):'')+
+          (p.captions?subtitle('You’re clear.'):'')+
           (!(medals&2)?small('For the garnet, delay both bells long enough for a detour.'):'')+
           stack('<a href="./" class="cta" autofocus>'+icon('play')+'Main game</a>'+row(button('again','Replay','retry')+button('settings','Settings','settings')))+
           '<a class="plain" href="../">The playbill</a>');
@@ -97,15 +98,16 @@ export function menu(a) {
         '<p class="line">'+after+'</p>'+
         '<div class="callout">'+(amount?'<h3>+'+years(amount)+' liberated</h3>':'')+perk+
         (note?small(note):'')+funds(s)+'</div>'+
-        (p.captions&&!final?small('Rook · “You’re clear.”'):'')+
+        (p.captions&&!final?subtitle('You’re clear.'):'')+
         stack(button(final?'ending':showNext?'next':'book',final?'Step into morning':showNext?'Next · '+cases[id+1][0]:'Choose another heist','right','cta','autofocus')+
         row(team+button('again','Replay heist','retry')))+button('home','Title screen','','plain'));
     }
     case 'ending':
-      return box(mark+head('The last bow · Dawn','No more encores.')+
+      return box('<canvas id="dawn" role="img" aria-label="The twelve performers chase the first tram across a bridge at sunrise."></canvas>'+
+        head('The last bow · Dawn','No more encores.')+
         '<p class="line">The first tram of the morning passes the stage door. Twelve people are late for it.</p>'+
         '<p>In the street, Sylvie laughs. You all run for the next one. For once, the clock is allowed to keep going.</p>'+
-        (p.captions?small('Rook · “Listen. It’s morning.”'):'')+ornament()+funds(s)+
+        (p.captions?subtitle('Listen. It’s morning.'):'')+funds(s)+
         '<p><b>Night Shift</b> and <b>Bare Hands</b> are open. Revisit any heist in the casebook to earn both seals.</p>'+
         stack(button('book','Open the casebook','moon','cta','autofocus')+row(team+button('home','Title screen','back')))+
         small('A game by nearbycoder · Music and voices made with OpenAI Sound')+link(source,'Source & credits','code'),'ending');

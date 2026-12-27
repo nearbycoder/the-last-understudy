@@ -228,8 +228,12 @@ details p{margin-top:8px}
 .editor .cta,.editor .outline{min-height:42px;font-size:15px;padding:8px 14px;letter-spacing:.05em}
 .editor .sub{text-align:center;color:#dacbc2;font-size:14px}
 [data-screen="ending"] #over{background:linear-gradient(#100e1677,#0f0e17e3),url(../media/cover.webp) center / cover}
-.ending{background:linear-gradient(140deg,#2e1823f5,#120f17fa)}
-.ending .mark{width:84px}
+.ticket.ending{background:linear-gradient(140deg,#2e1823f5,#120f17fa);width:min(100%,660px);
+ gap:clamp(10px,1.5vh,16px);padding-top:0}
+#dawn{display:block;background:var(--ink);flex:none;aspect-ratio:960/254;
+ width:calc(100% + clamp(46px,6vw,88px));height:auto;margin-bottom:4px}
+@media(max-width:660px){#dawn{width:calc(100% + 36px)}}
+@media(max-width:375px){#dawn{width:calc(100% + 24px)}}
 .reduce *{animation:none!important;transition:none!important}
 .high #sightline,.high #note,.high .sub{color:white}
 .high #stage{filter:contrast(1.16) saturate(1.18)}

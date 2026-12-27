@@ -46,6 +46,7 @@ export class Score {
     this.prefs=prefs;this.caption=caption;
     this.cache=new Map();this.said=new Set();
     this.generation=0;this.duckUntil=0;this.step=-1;
+    this.lines=[];this.voiceEpoch=0;
   }
   async load(key) {
     if(!this.ctx)return;
@@ -77,29 +78,23 @@ export class Score {
   refresh(initial=false) {
     if(!this.ctx)return;
     const p=this.prefs,when=this.ctx.currentTime;
+    if((p.mute||!p.voice)&&(this.voicing||this.lines.length))this.clearLines();
     this.master.gain.setTargetAtTime(p.mute?0:p.volume/100,when,initial?.001:.035);
     this.music.gain.setTargetAtTime(p.music/100*(this.duckUntil>when?.24:.62),when,.09);
   }
-  async play(name,gain=1,rate=1,kind='effect',pan=0) {
+  async play(name,gain=1,rate=1,pan=0) {
     const ctx=this.ctx;
     if(!ctx||this.prefs.mute||this.suspended)return;
     const start=ctx.currentTime;
     const buffer=await this.load(name);
-    if(!buffer||this.suspended||ctx.currentTime-start>(kind==='voice'?1.6:.5))return;
+    if(!buffer||this.suspended||this.prefs.mute||ctx.currentTime-start>.5)return;
     const src=ctx.createBufferSource(),level=ctx.createGain();
     src.buffer=buffer;src.playbackRate.value=rate;
-    level.gain.value=gain*(kind==='voice'?1.08:this.prefs.effects/100);
+    level.gain.value=gain*this.prefs.effects/100;
     src.connect(level);
     if(pan!==0&&ctx.createStereoPanner){
       const p=ctx.createStereoPanner();p.pan.value=pan;level.connect(p);p.connect(this.master);
     }else level.connect(this.master);
-    if(kind==='voice'){
-      this.voice?.stop();
-      this.voice=src;
-      this.duckUntil=ctx.currentTime+buffer.duration;
-      this.refresh();
-      src.onended=()=>{if(this.voice===src){this.voice=null;this.duckUntil=0;this.refresh()}};
-    }
     src.start();
   }
   async track(name) {
@@ -123,11 +118,49 @@ export class Score {
   cue(n,once=true) {
     if(!n||(once&&this.said.has(n)))return;
     this.said.add(n);
-    this.caption('Rook',cues[n-1],n>=11?3800:2900);
-    if(this.prefs.voice)this.play(voiceName(n),1,1,'voice');
+    if(!this.ctx||!this.prefs.voice||this.prefs.mute||
+       (this.ctx.state==='suspended'&&!this.suspended&&this.voicing)){
+      this.caption('Rook',cues[n-1],n>=11?3800:2900);
+      return;
+    }
+    // A fast first recording can arrive before Rook finishes her opening
+    // line. Queue it with its caption, and discard stale cues at scene cuts.
+    this.lines.push(n);this.speak();
+  }
+  clearLines() {
+    this.voiceEpoch++;
+    this.lines.length=0;
+    this.voicing=false;this.duckUntil=0;
+    if(this.voice){
+      this.voice.onended=null;
+      this.voice.stop();this.voice=null;
+    }
+  }
+  async speak() {
+    if(this.voicing||this.suspended||!this.lines.length)return;
+    const n=this.lines.shift(),epoch=this.voiceEpoch,ctx=this.ctx;
+    this.voicing=true;
+    const buffer=await this.load(voiceName(n));
+    if(epoch!==this.voiceEpoch)return;
+    if(this.suspended){
+      this.lines.unshift(n);this.voicing=false;return;
+    }
+    this.caption('Rook',cues[n-1],Math.max(2550,(buffer?.duration||2.6)*1000+260));
+    if(!buffer){this.voicing=false;this.speak();return}
+    const src=this.voice=ctx.createBufferSource(),level=ctx.createGain();
+    src.buffer=buffer;src.connect(level);level.gain.value=1.08;
+    level.connect(this.master);
+    this.duckUntil=ctx.currentTime+buffer.duration;
+    this.refresh();
+    src.onended=()=>{
+      if(this.voice!==src)return;
+      this.voice=null;this.duckUntil=0;this.voicing=false;
+      this.speak();this.refresh();
+    };
+    src.start();
   }
   scene(id,reset=true) {
-    if(reset)this.said.clear();
+    if(reset){this.said.clear();this.clearLines();this.refresh()}
     this.track(id>=6?'midnight':'gilt');
     this.cue([2,1,7,5,6,2,7,8,4,6,5,11,4][id]);
   }
@@ -141,7 +174,7 @@ export class Score {
     const foot=Math.floor(g.time/12);
     if(s[L.TRAVEL]?s[L.TRAVEL]%11===0:Math.abs(s[L.VX])>68&&!s[L.DASH]&&foot!==this.step){
       this.step=foot;
-      this.play(['step-a','step-b','step-c'][foot%3],s[L.QUIET]?.085:.25,1, 'effect', (g.x-600)/1500);
+      this.play(['step-a','step-b','step-c'][foot%3],s[L.QUIET]?.085:.25,1,(g.x-600)/1500);
     }
     if(g.time>0 && (s[L.LIMIT]-g.time)<=4*60 && g.time%60===0)this.play('tick',1.14);
   }
@@ -149,7 +182,7 @@ export class Score {
     this.suspended=value;
     if(this.ctx){
       if(value)this.ctx.suspend().catch(()=>{});
-      else {this.unlock();if(this.name&&!this.song)this.track(this.name)}
+      else {this.unlock();this.speak();if(this.name&&!this.song)this.track(this.name)}
     }
   }
 }

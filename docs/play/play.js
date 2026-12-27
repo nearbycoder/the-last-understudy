@@ -1,6 +1,7 @@
 import * as L from './layout.js';
 import {loadGame,SAVE,GUEST_SAVE,PREFS} from './engine.js';
 import {Stage} from './stage.js';
+import {Morning} from './dawn.js';
 import {cues,Score} from './sound.js';
 import {Controls,pads} from './input.js';
 import {menu} from './views.js';
@@ -74,6 +75,7 @@ class Production {
   }
   say(who,txt,ms) {
     $('caption').innerHTML='<b>'+who+'</b>'+txt;
+    if($('line')&&this.prefs.captions)set('line',who+' · “'+txt+'”');
     this.captionEnd=this.elapsed+ms/1000;
     $('caption').hidden=!this.prefs.captions;
   }
@@ -104,6 +106,11 @@ class Production {
     $('over').scrollTop=top;
     this.controls.focus(cmd?'[data-command="'+cmd+'"]':undefined);
     this.measure();
+    if(this.view==='ending') {
+      if(!this.morning)this.sunrise=performance.now();
+      this.morning=new Morning($('dawn'),this.prefs.low);
+      this.morning.draw((performance.now()-this.sunrise)/1000,this.prefs.reduce);
+    }
   }
   measure(){
     if(this.view==='edit'){
@@ -119,6 +126,7 @@ class Production {
   }
   show(view) {
     this.controls.clear();
+    this.morning=null;
     this.view=view;
     this.dirty=true;
     document.body.dataset.screen=view;
@@ -141,6 +149,7 @@ class Production {
     this.score.pause(['pause','edit','guide','book','confirm','settings','crew'].includes(view));
     if(view==='title'){
       this.paths=[];
+      this.score.clearLines();
       this.score.track(null);
     }
     if(view==='pause'||view==='loss'||view==='win')this.paths=[];
@@ -150,7 +159,7 @@ class Production {
       this.cursor=this.track===-1?this.g.time:this.g.state[L.LENGTHS+this.track];
     }
     if(view==='ending'){
-      this.paths=[];this.score.track('curtaincall');this.score.cue(12,false);
+      this.paths=[];this.score.clearLines();this.score.track('curtaincall');this.score.cue(12,false);
     }
     if(view==='win'&&this.guest&&!this.prefs.keepsake){
       this.prefs.keepsake=true;this.prefs.brocade=true;this.appearance();
@@ -190,6 +199,7 @@ class Production {
     return this.view!=='edit'?this.g.state:this.track<0?this.g.moment(this.cursor):this.projection.moment(this.cursor);
   }
   start(id,mode=0,keep=false) {
+    this.score.unlock();
     if(!keep&&!this.g.begin(id,mode,this.prefs.assist))return;
     this.hasSave=true;
     this.sessionTick=0;
@@ -426,6 +436,8 @@ class Production {
         this.draw();this.lastPaint=now;
       }
       if(this.g.time&&now-this.lastSave>2400)this.save();
+    }else if(this.morning&&!this.prefs.reduce&&now-this.lastPaint>=(this.prefs.low?41:28)){
+      this.morning.draw((now-this.sunrise)/1000,false);this.lastPaint=now;
     }else if(this.dirty){this.draw()}
     requestAnimationFrame(this.loop);
   };

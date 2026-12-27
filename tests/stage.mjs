@@ -207,6 +207,7 @@ async function keyboard() {
     await press(p,'Enter');
   }
   await scene(p,'ending');
+  await f(p,184);
   await shot(p,'ending');
   await press(p,'Enter');await scene(p,'book');
   await shot(p,'casebook');
