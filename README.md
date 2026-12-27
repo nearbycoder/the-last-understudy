@@ -12,7 +12,7 @@ The static game is in `docs/play/`. With Node.js 22+, run `npm run serve` and op
 
 ## Build and test
 
-Install [Blood](https://blood-lang.org/) 0.0.24 on Linux or WSL. Put the executable in PATH or set `BLOOD` to its absolute path. From the checkout root, run the following.
+Install [Blood](https://blood-lang.org/) 0.0.24 on Linux or WSL with Clang and wasm-ld. The release build uses Ubuntu Clang 21.1.8 (6ubuntu1) for x86_64-pc-linux-gnu and Ubuntu LLD 21.1.8. Put the Blood executable in PATH or set `BLOOD` to its absolute path. From the checkout root, run the following.
 
 ```sh
 bash scripts/build.sh
@@ -20,7 +20,7 @@ node scripts/bindings.mjs
 npm test
 ```
 
-The build runs Blood checks and native tests, then compiles the company package as a standalone WebAssembly library. The JavaScript tests drive the compiled game through every scene with normal inputs. They require no installed npm packages.
+The build uses a fresh compiler cache by default. It runs Blood checks and native tests, then compiles the company package as a standalone WebAssembly library. The build script scopes `BLOOD_CPU=-mno-simd128` to the WebAssembly command. Compiler and linker versions can affect the binary size. The JavaScript tests drive the compiled game through every scene with normal inputs. They require no installed npm packages.
 
 ## Controls
 
