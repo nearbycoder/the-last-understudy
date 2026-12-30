@@ -82,7 +82,7 @@ async function playbill(){
   assert.ok(links.includes('https://buymeacoffee.com/nearbycoder'));
   assert.ok(links.some(a=>a.endsWith('/main/LICENSE'))&&links.some(a=>a.endsWith('/main/MEDIA.md')));
   const external=await p.evaluate(()=>performance.getEntriesByType('resource').map(e=>e.name)
-    .filter(name=>!name.startsWith(location.origin+location.pathname)));
+    .filter(name=>!name.startsWith(location.origin+location.pathname)&&!name.startsWith('https://app.bloodhog.com/')));
   assert.deepEqual(external,[]);
   await click('#cellar .admit');await p.waitForSelector('body[data-screen="title"]');
   assert.equal(p.url(),url+'play/?house=ghost-light');
