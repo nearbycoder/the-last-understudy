@@ -57,7 +57,7 @@ You can use any static HTTP host serving `docs/` with the correct MIME types, es
 
 ## Rebuild the simulation
 
-Use [Blood](https://blood-lang.org/) **0.0.24** on Linux or WSL with Clang and wasm-ld. The release used the x86-64 Linux compiler with store vintage `e480e909`, Ubuntu Clang 21.1.8 targeting x86_64-pc-linux-gnu and Ubuntu LLD 21.1.8, both packages `1:21.1.8-6ubuntu1`. Put the executable in PATH or set `BLOOD` to its absolute path. From the checkout root run the following.
+Use [Blood](https://blood-lang.org/) **0.0.28** on Linux or WSL with Clang and wasm-ld. The release used the x86-64 Linux compiler with store vintage `b6a0044a`, Ubuntu Clang 21.1.8 targeting x86_64-pc-linux-gnu and Ubuntu LLD 21.1.8, both packages `1:21.1.8-6ubuntu1`. Put the executable in PATH or set `BLOOD` to its absolute path. From the checkout root run the following.
 
 ```sh
 bash scripts/build.sh

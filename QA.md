@@ -31,7 +31,11 @@ The first two commands require the [documented compiler and linker](README.md#re
 | `qa:access` | Automated scans reported zero axe violations on 13 views at both 1280 × 800 and emulated 390 × 844 touch. This includes both live heists, the editor, pause and restart confirmation. |
 | `qa:media` | Full video/audio decode, codec and container checks, 13 ordered non-overlapping caption intervals, seven landscape WebPs, all 29 game MP3s and a byte-identical copy of cue 02 for the arcade. |
 
-The shipped `docs/play/game.wasm` is 31,539 bytes. SHA-256 is `6a31d9c759e4114b814a64a0e54b19c1f98a794c7fffdd328e8d2c958c0ddd62`.
+## Blood 0.0.28 rebuild
+
+On 30 December 2026, the package check, all five native tests and all 11 Node tests passed with Blood 0.0.28 and Node 26.15.1. Lint reported no findings. Two builds with separate caches, Ubuntu Clang 21.1.8 and wasm-ld 21.1.8 produced identical files. The module still has 19 exports and no imports.
+
+The shipped `docs/play/game.wasm` is 31,244 bytes. SHA-256 is `e571a9031d3adffd290c598d457ab3e7a058b838d02db895f30a1475ecac02b4`.
 
 To repeat the playbill controller regression check six times, run `node tests/site.mjs pad`. It opens the trapdoor, presses Back and immediately presses Start, before the browser can dispatch the deferred dialog close event.
 
