@@ -13,3 +13,4 @@ cd company
 "$compiler" --db "$cache/db" check
 "$compiler" --db "$cache/db" test
 BLOOD_CPU=-mno-simd128 "$compiler" --db "$cache/db" build company --emit cdylib --target wasm32-unknown-unknown --release -o ../docs/play/game.wasm
+chmod 0644 ../docs/play/game.wasm
